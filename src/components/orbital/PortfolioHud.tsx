@@ -4,8 +4,6 @@ import Link from "next/link";
 import type { Profile, ProjectMoon } from "@/content/portfolio.types";
 import { formatStationCounter } from "@/components/orbital/scroll-craft.helpers";
 
-const MAX_VISIBLE_TECH_BADGES = 5;
-
 export interface PortfolioHudProps {
   readonly profile: Profile;
   readonly projects: readonly ProjectMoon[];
@@ -43,11 +41,14 @@ export function PortfolioHud({
   onSelectProject,
 }: PortfolioHudProps) {
   const projectCount = projects.length;
-  const activeProject =
-    activeIndex >= 0 && activeIndex < projectCount
-      ? projects[activeIndex]
-      : undefined;
+  const clampedActiveIndex =
+    projectCount > 0
+      ? Math.min(Math.max(activeIndex, 0), projectCount - 1)
+      : -1;
   const stationCounter = formatStationCounter(activeIndex, projectCount);
+  const railSegmentPercent = projectCount > 0 ? 100 / projectCount : 0;
+  const railOffsetPercent =
+    clampedActiveIndex >= 0 ? clampedActiveIndex * 100 : 0;
 
   const githubUrl = isSafeHttpUrl(profile.links.github)
     ? profile.links.github
@@ -155,135 +156,95 @@ export function PortfolioHud({
         </nav>
       </header>
 
-      <section
-        aria-label="Focused project inspector"
-        className="obsidian-glass pointer-events-auto mx-auto w-full max-w-4xl rounded-2xl border border-white/12 bg-[#0c0e14]/90 p-3 text-[#f4f3ef] shadow-[0_18px_48px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md sm:p-5"
+      <nav
+        aria-label="Orbital station controls"
+        className="obsidian-glass pointer-events-auto mx-auto flex w-full max-w-xl flex-col gap-2 rounded-2xl border border-white/12 bg-[#0c0e14]/88 px-3 py-2 text-[#f4f3ef] shadow-[0_14px_38px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md sm:px-4 sm:py-2.5"
       >
-        {activeProject ? (
-          <div className="flex flex-col gap-2.5 sm:gap-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                  <h2 className="text-base font-semibold tracking-tight text-[#faf8f3] sm:text-xl">
-                    {activeProject.title}
-                  </h2>
-                  <span className="font-mono text-[11px] tabular-nums text-[#d6c7a9] sm:text-xs">
-                    {activeProject.role} · {activeProject.year}
-                  </span>
-                </div>
-                <p className="mt-1 line-clamp-2 max-w-[65ch] text-xs leading-relaxed text-zinc-200 sm:mt-1.5 sm:line-clamp-none sm:text-sm">
-                  {activeProject.tagline}
-                </p>
-              </div>
-
-              <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
-                <Link
-                  href={`/projects/${activeProject.slug}`}
-                  className="inline-flex items-center whitespace-nowrap rounded-lg bg-[#f3ead8] px-3 py-1.5 text-xs font-semibold text-[#090a0d] transition-colors hover:bg-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9] sm:px-4 sm:py-2"
-                >
-                  Explore Case Study
-                </Link>
-
-                <div className="flex items-center gap-1.5 sm:hidden">
-                  <button
-                    type="button"
-                    disabled={!canStep}
-                    aria-label="Previous project station"
-                    onClick={() => handleStep(-1)}
-                    className={HUD_STEP_BUTTON_CLASS}
-                  >
-                    Prev
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!canStep}
-                    aria-label="Next project station"
-                    onClick={() => handleStep(1)}
-                    className={HUD_STEP_BUTTON_CLASS}
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="hidden flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3.5 sm:flex">
-              <ul
-                aria-label={`${activeProject.title} top technologies`}
-                className="flex flex-wrap items-center gap-1.5"
+        {projectCount > 0 ? (
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                disabled={!canStep}
+                aria-label="Previous project station"
+                onClick={() => handleStep(-1)}
+                className={`${HUD_STEP_BUTTON_CLASS} py-1`}
               >
-                {activeProject.techStack
-                  .slice(0, MAX_VISIBLE_TECH_BADGES)
-                  .map((tech) => (
-                    <li
-                      key={tech}
-                      className="rounded-md border border-white/10 bg-[#141720] px-2.5 py-0.5 font-mono text-[11px] text-zinc-200"
+                Prev
+              </button>
+
+              <div
+                role="group"
+                aria-label="Project station selector"
+                className="flex min-w-0 flex-1 items-center justify-center gap-1.5 overflow-x-auto"
+              >
+                {projects.map((project, index) => {
+                  const isActive = index === clampedActiveIndex;
+                  const stationNumber = String(index + 1).padStart(2, "0");
+                  return (
+                    <button
+                      key={project.id}
+                      type="button"
+                      aria-current={isActive ? "step" : undefined}
+                      onClick={() => onSelectProject(index)}
+                      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9] sm:px-3 ${
+                        isActive
+                          ? "border-[#e6d7b9] bg-[#f3ead8] font-semibold text-[#090a0d]"
+                          : "border-white/12 bg-[#141720] text-zinc-200 hover:border-[#d6c7a9]/55 hover:text-white"
+                      }`}
                     >
-                      {tech}
-                    </li>
-                  ))}
-                {activeProject.techStack.length > MAX_VISIBLE_TECH_BADGES ? (
-                  <li className="rounded-md border border-white/10 bg-[#141720]/70 px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#d6c7a9]">
-                    +{activeProject.techStack.length - MAX_VISIBLE_TECH_BADGES}
-                  </li>
-                ) : null}
-              </ul>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <div
-                  role="group"
-                  aria-label="Project station selector"
-                  className="flex flex-wrap items-center gap-1.5"
-                >
-                  {projects.map((project, index) => {
-                    const isActive = index === activeIndex;
-                    return (
-                      <button
-                        key={project.id}
-                        type="button"
-                        aria-current={isActive ? "step" : undefined}
-                        onClick={() => onSelectProject(index)}
-                        className={`whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[11px] transition-colors active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9] ${
-                          isActive
-                            ? "border-[#e6d7b9] bg-[#f3ead8] font-semibold text-[#090a0d]"
-                            : "border-white/12 bg-[#141720] text-zinc-200 hover:border-[#d6c7a9]/55 hover:text-white"
-                        }`}
-                      >
+                      <span className="tabular-nums">{stationNumber}</span>
+                      <span className="sr-only sm:not-sr-only">
                         {project.title}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={!canStep}
-                    aria-label="Previous project station"
-                    onClick={() => handleStep(-1)}
-                    className={`${HUD_STEP_BUTTON_CLASS} py-1`}
-                  >
-                    Prev
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!canStep}
-                    aria-label="Next project station"
-                    onClick={() => handleStep(1)}
-                    className={`${HUD_STEP_BUTTON_CLASS} py-1`}
-                  >
-                    Next
-                  </button>
-                </div>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
+
+              <button
+                type="button"
+                disabled={!canStep}
+                aria-label="Next project station"
+                onClick={() => handleStep(1)}
+                className={`${HUD_STEP_BUTTON_CLASS} py-1`}
+              >
+                Next
+              </button>
             </div>
-          </div>
+
+            <div className="flex items-center gap-2.5">
+              <div
+                role="progressbar"
+                aria-label="Orbital station progress"
+                aria-valuemin={1}
+                aria-valuemax={projectCount}
+                aria-valuenow={Math.max(1, clampedActiveIndex + 1)}
+                className="relative h-[2px] flex-1 overflow-hidden rounded-full bg-white/10"
+              >
+                <div
+                  style={{
+                    width: `${railSegmentPercent}%`,
+                    transform: `translateX(${railOffsetPercent}%)`,
+                  }}
+                  className={`h-full rounded-full bg-[#d6c7a9] ${
+                    reducedMotion
+                      ? ""
+                      : "transition-transform duration-300 ease-out"
+                  }`}
+                />
+              </div>
+              <span className="hidden shrink-0 font-mono text-[10px] tracking-wide text-zinc-400 sm:inline">
+                {reducedMotion ? "Use pills or ← →" : "Scroll or ← →"}
+              </span>
+            </div>
+          </>
         ) : (
-          <p className="text-sm text-zinc-300">
+          <p className="text-center text-xs text-zinc-300">
             No project stations available.
           </p>
         )}
-      </section>
+      </nav>
     </div>
   );
 }

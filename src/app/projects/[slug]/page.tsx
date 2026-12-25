@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArchitectureExplorer } from "@/components/case-study/ArchitectureExplorer";
+import {
+  SystemDiagram,
+  getSystemDiagramDescriptor,
+} from "@/components/orbital/SystemDiagram";
 import { portfolioData } from "@/content/portfolio.data";
 import type { ProjectLinks } from "@/content/portfolio.types";
 import { assertValidPortfolioData } from "@/content/portfolio.validator";
@@ -80,6 +84,10 @@ export default async function ProjectCaseStudyPage({
   }
 
   const externalLinks = getVerifiedExternalLinks(project.links);
+  const diagramDescriptor = getSystemDiagramDescriptor(
+    project.slug,
+    project.title
+  );
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-10 overflow-x-clip px-5 py-10 text-[#f4f3ef] sm:px-8 sm:py-16">
@@ -130,6 +138,29 @@ export default async function ProjectCaseStudyPage({
           </div>
         </dl>
       </header>
+
+      <section
+        aria-labelledby="system-architecture-heading"
+        className="rounded-2xl border border-white/10 bg-[#10121a]/92 p-5 shadow-[0_16px_44px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.05)] sm:p-7"
+      >
+        <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+          <h2
+            id="system-architecture-heading"
+            className="text-lg font-semibold tracking-tight text-[#faf8f3] sm:text-xl"
+          >
+            System Architecture
+          </h2>
+          <p className="font-mono text-xs text-[#d6c7a9]">
+            {diagramDescriptor.flowSummary}
+          </p>
+        </div>
+        <SystemDiagram
+          slug={project.slug}
+          title={project.title}
+          techStack={project.techStack}
+          variant="detailed"
+        />
+      </section>
 
       <ArchitectureExplorer project={project} />
 

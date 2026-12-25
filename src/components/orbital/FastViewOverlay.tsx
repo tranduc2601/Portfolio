@@ -27,8 +27,12 @@ const PROFILE_LINK_CLASS =
 const SECONDARY_CARD_LINK_CLASS =
   "whitespace-nowrap rounded-lg border border-white/14 bg-[#141720] px-3 py-1.5 text-zinc-100 transition-colors hover:border-[#d6c7a9]/60 hover:bg-[#1b1f2b] hover:text-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9]";
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
   const headingId = useId();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const onCloseRef = useRef(onClose);
 
@@ -53,6 +57,27 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
       if (event.key === "Escape") {
         event.preventDefault();
         onCloseRef.current();
+        return;
+      }
+
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        );
+        if (focusables.length === 0) {
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+
+        if (event.shiftKey && (active === first || !dialogRef.current.contains(active))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && active === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -81,10 +106,11 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby={headingId}
-      className="obsidian-glass fixed inset-0 z-50 overflow-y-auto overflow-x-clip bg-[#07080b]/96 px-4 py-6 text-[#f4f3ef] backdrop-blur-md sm:px-6 sm:py-10"
+      className="obsidian-glass fixed inset-0 z-50 overflow-y-auto overflow-x-clip bg-[#07080b]/96 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pr-[calc(1rem+env(safe-area-inset-right,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pl-[calc(1rem+env(safe-area-inset-left,0px))] text-[#f4f3ef] backdrop-blur-md sm:pt-[calc(2.5rem+env(safe-area-inset-top,0px))] sm:pr-[calc(1.5rem+env(safe-area-inset-right,0px))] sm:pb-[calc(2.5rem+env(safe-area-inset-bottom,0px))] sm:pl-[calc(1.5rem+env(safe-area-inset-left,0px))]"
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-6">

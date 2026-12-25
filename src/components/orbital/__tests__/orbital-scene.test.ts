@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { computeAutoOrbitNodes, type OrbitNodeLayout } from "@/lib/orbit-layout";
 import {
+  ORBIT_STAGE_INCLINATION_DEG,
+  ORBIT_STAGE_RADIUS,
   clampDpr,
   computeCameraTargetOffset,
   computeNodeVisualWeight,
+  computeSculptureRotation,
+  getOrbitalRingSpecs,
+  getStudioLightformerSpecs,
+  normalizeWindowPointer,
 } from "@/components/orbital/orbital-scene.helpers";
 
 describe("orbital-scene.helpers", () => {
@@ -156,6 +162,141 @@ describe("orbital-scene.helpers", () => {
         expect(weight.emissiveIntensity).toBeGreaterThanOrEqual(0);
         expect(weight.emissiveIntensity).toBeLessThanOrEqual(1);
       }
+    });
+  });
+
+  describe("normalizeWindowPointer", () => {
+    it("maps window coordinates to normalized [-1, 1] device coordinates with +Y up", () => {
+      expect(normalizeWindowPointer(500, 300, 1000, 600)).toEqual({
+        x: 0,
+        y: 0,
+      });
+      expect(normalizeWindowPointer(0, 0, 1000, 600)).toEqual({
+        x: -1,
+        y: 1,
+      });
+      expect(normalizeWindowPointer(1000, 600, 1000, 600)).toEqual({
+        x: 1,
+        y: -1,
+      });
+    });
+
+    it("clamps out-of-viewport coordinates and handles invalid inputs safely", () => {
+      expect(normalizeWindowPointer(-250, 900, 1000, 600)).toEqual({
+        x: -1,
+        y: -1,
+      });
+      expect(normalizeWindowPointer(1500, -100, 1000, 600)).toEqual({
+        x: 1,
+        y: 1,
+      });
+      expect(normalizeWindowPointer(500, 300, 0, 600)).toEqual({ x: 0, y: 0 });
+      expect(normalizeWindowPointer(500, 300, 1000, -10)).toEqual({
+        x: 0,
+        y: 0,
+      });
+      expect(normalizeWindowPointer(Number.NaN, 300, 1000, 600)).toEqual({
+        x: 0,
+        y: 0,
+      });
+      expect(
+        normalizeWindowPointer(500, Number.POSITIVE_INFINITY, 1000, 600)
+      ).toEqual({ x: 0, y: 0 });
+    });
+  });
+
+  describe("getOrbitalRingSpecs", () => {
+    it("returns dual high-segment precision hairline rings matching stage inclination", () => {
+      const rings = getOrbitalRingSpecs();
+
+      expect(rings).toHaveLength(2);
+      expect(rings[0].radius).toBe(ORBIT_STAGE_RADIUS);
+      expect(rings[1].radius).toBeGreaterThan(rings[0].radius);
+
+      const expectedInclinationRad = (ORBIT_STAGE_INCLINATION_DEG * Math.PI) / 180;
+      for (const ring of rings) {
+        expect(ring.inclinationRad).toBeCloseTo(expectedInclinationRad, 6);
+        expect(ring.tube).toBeGreaterThan(0);
+        expect(ring.tube).toBeLessThanOrEqual(0.015);
+        expect(ring.tubularSegments).toBeGreaterThanOrEqual(192);
+        expect(ring.radialSegments).toBeGreaterThanOrEqual(16);
+        expect(ring.opacity).toBeGreaterThan(0);
+        expect(ring.opacity).toBeLessThanOrEqual(1);
+      }
+    });
+
+    it("falls back to default stage radius and inclination for invalid inputs", () => {
+      const rings = getOrbitalRingSpecs(-5, Number.NaN);
+
+      expect(rings).toHaveLength(2);
+      expect(rings[0].radius).toBe(ORBIT_STAGE_RADIUS);
+      expect(rings[0].inclinationRad).toBeCloseTo(
+        (ORBIT_STAGE_INCLINATION_DEG * Math.PI) / 180,
+        6
+      );
+    });
+  });
+
+  describe("getStudioLightformerSpecs", () => {
+    it("provides a local procedural studio strip rig with bounded positive intensities", () => {
+      const strips = getStudioLightformerSpecs();
+
+      expect(strips.length).toBeGreaterThanOrEqual(4);
+      for (const strip of strips) {
+        expect(["rect", "ring", "circle"]).toContain(strip.form);
+        expect(strip.intensity).toBeGreaterThan(0);
+        expect(strip.intensity).toBeLessThanOrEqual(5);
+        expect(strip.color).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(strip.position).toHaveLength(3);
+        expect(strip.rotation).toHaveLength(3);
+        expect(strip.scale).toHaveLength(3);
+      }
+    });
+
+    it("returns fresh cloned specifications to avoid shared mutation", () => {
+      const first = getStudioLightformerSpecs();
+      const second = getStudioLightformerSpecs();
+
+      expect(first).not.toBe(second);
+      expect(first[0]).not.toBe(second[0]);
+      expect(first[0].position).not.toBe(second[0].position);
+    });
+  });
+
+  describe("computeSculptureRotation", () => {
+    it("returns a deterministic static resting pose when reducedMotion is true", () => {
+      const poseA = computeSculptureRotation(0, 0, true);
+      const poseB = computeSculptureRotation(18.5, 0.72, true);
+
+      expect(poseA).toEqual(poseB);
+      expect(Number.isFinite(poseA.outerX)).toBe(true);
+      expect(Number.isFinite(poseA.outerY)).toBe(true);
+      expect(Number.isFinite(poseA.outerZ)).toBe(true);
+      expect(Number.isFinite(poseA.innerY)).toBe(true);
+    });
+
+    it("advances sculpture rotation smoothly with elapsed time and scroll progress", () => {
+      const initial = computeSculptureRotation(0, 0, false);
+      const later = computeSculptureRotation(4, 0, false);
+      const scrolled = computeSculptureRotation(4, 0.5, false);
+
+      expect(later.outerY).toBeGreaterThan(initial.outerY);
+      expect(scrolled.outerY).not.toBe(later.outerY);
+      expect(later.innerY).toBeLessThan(initial.innerY);
+    });
+
+    it("guards against non-finite time and scroll inputs", () => {
+      const safe = computeSculptureRotation(
+        Number.NaN,
+        Number.POSITIVE_INFINITY,
+        false
+      );
+
+      expect(Number.isFinite(safe.outerX)).toBe(true);
+      expect(Number.isFinite(safe.outerY)).toBe(true);
+      expect(Number.isFinite(safe.outerZ)).toBe(true);
+      expect(Number.isFinite(safe.innerY)).toBe(true);
+      expect(Number.isFinite(safe.collarZ)).toBe(true);
     });
   });
 });

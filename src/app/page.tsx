@@ -13,7 +13,7 @@ export default function HomePage() {
 
       <aside
         aria-label="Portfolio summary and project directory"
-        className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:inset-x-4 focus-within:top-4 focus-within:z-50 focus-within:mx-auto focus-within:max-h-[85dvh] focus-within:max-w-3xl focus-within:overflow-y-auto focus-within:rounded-2xl focus-within:border focus-within:border-zinc-700 focus-within:bg-zinc-950 focus-within:p-6 focus-within:text-zinc-100 focus-within:shadow-2xl"
+        className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:inset-x-4 focus-within:top-[calc(1rem+env(safe-area-inset-top,0px))] focus-within:z-50 focus-within:mx-auto focus-within:max-h-[85dvh] focus-within:max-w-3xl focus-within:overflow-y-auto focus-within:rounded-2xl focus-within:border focus-within:border-zinc-700 focus-within:bg-zinc-950 focus-within:p-6 focus-within:text-zinc-100 focus-within:shadow-2xl"
       >
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2 border-b border-zinc-800 pb-4">
@@ -28,7 +28,7 @@ export default function HomePage() {
             <nav aria-label="Machine-readable endpoints" className="pt-1">
               <Link
                 href="/llms.txt"
-                className="font-mono text-xs text-zinc-200 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
+                className="font-mono text-xs text-zinc-200 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9]"
               >
                 /llms.txt
               </Link>
@@ -50,7 +50,7 @@ export default function HomePage() {
                       <h4 className="text-base font-semibold text-white">
                         <Link
                           href={`/projects/${project.slug}`}
-                          className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
+                          className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9]"
                         >
                           {project.title}
                         </Link>

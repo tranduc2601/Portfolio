@@ -29,7 +29,9 @@ describe("projects registry", () => {
 
     for (const project of projects) {
       expect(project.tagline.trim().length).toBeGreaterThan(0);
-      expect(project.tagline).not.toContain("TODO_REPLACE_WITH_REAL_COPY");
+      expect(JSON.stringify(project)).not.toContain(
+        "TODO_REPLACE_WITH_REAL_COPY"
+      );
       if (project.links.repo !== undefined) {
         expect(project.links.repo).toMatch(/^https:\/\//);
       }

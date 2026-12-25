@@ -71,6 +71,8 @@ export function OrbitalCanvas({
   const handleCreated = useCallback((state: RootState) => {
     cleanupContextListenersRef.current?.();
 
+    state.gl.setClearColor(0x000000, 0);
+
     const domElement = state.gl.domElement;
     const handleContextLost = (event: Event): void => {
       event.preventDefault();
@@ -102,7 +104,7 @@ export function OrbitalCanvas({
   }, []);
 
   return (
-    <div className="relative h-full w-full bg-[#090a0d]">
+    <div className="relative h-full w-full bg-transparent">
       <WebGLErrorBoundary
         projects={projects}
         activeIndex={activeIndex}
@@ -112,12 +114,13 @@ export function OrbitalCanvas({
         <div aria-hidden="true" className="h-full w-full">
           <Canvas
             dpr={dpr}
-            camera={{ position: [0, 1.35, 11.2], fov: 38, near: 0.1, far: 60 }}
+            camera={{ position: [0, 1.42, 12.1], fov: 38, near: 0.1, far: 60 }}
             gl={{
+              alpha: true,
               antialias: true,
-              alpha: false,
               powerPreference: "high-performance",
             }}
+            style={{ background: "transparent" }}
             onCreated={handleCreated}
           >
             <OrbitalScene
