@@ -1,0 +1,23 @@
+{
+  "id": "moon-portfolio-core",
+  "slug": "portfolio-core",
+  "title": "Portfolio-Core",
+  "tagline": "TODO_REPLACE_WITH_REAL_COPY: SSOT-driven interactive engineering portfolio with AI-readable metadata.",
+  "role": "Creator & Fullstack Engineer",
+  "year": 2026,
+  "techStack": [
+    "Next.js",
+    "React",
+    "TypeScript",
+    "Tailwind CSS",
+    "Vitest"
+  ],
+  "architectureSummary": "TODO_REPLACE_WITH_REAL_COPY: Strict TypeScript single source of truth feeding semantic HTML, runtime validation, and an automated /llms.txt endpoint.",
+  "hardestChallenge": "TODO_REPLACE_WITH_REAL_COPY: Designing a zero-drift content contract capable of powering both semantic web views and future 3D orbital scenes.",
+  "metrics": [
+    "TODO_REPLACE_WITH_REAL_COPY: 100% typed SSOT validation and automated build/lint/test gates."
+  ],
+  "links": {
+    "repo": "https://github.com/TODO_REPLACE_WITH_REAL_COPY/portfolio-core"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "moon-elms",
+  "slug": "elms",
+  "title": "ELMS",
+  "tagline": "TODO_REPLACE_WITH_REAL_COPY: Enterprise Learning Management System for course delivery and assessment.",
+  "role": "Fullstack Engineer",
+  "year": 2026,
+  "techStack": [
+    "TypeScript",
+    "React",
+    "Java",
+    "PostgreSQL"
+  ],
+  "architectureSummary": "TODO_REPLACE_WITH_REAL_COPY: B2C web frontend paired with a relational backend service managing courses, learner progress, and role-based access.",
+  "hardestChallenge": "TODO_REPLACE_WITH_REAL_COPY: Coordinating multi-step enrollment and progress invariants cleanly across frontend and backend boundaries.",
+  "metrics": [
+    "TODO_REPLACE_WITH_REAL_COPY: Placeholder active learner and completion metrics."
+  ],
+  "links": {
+    "repo": "https://github.com/TODO_REPLACE_WITH_REAL_COPY/elms"
+  }
+}

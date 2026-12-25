@@ -1,86 +1,91 @@
 import Link from "next/link";
+import { OrbitalPortfolioView } from "@/components/orbital/OrbitalPortfolioView";
 import { portfolioData } from "@/content/portfolio.data";
 import { assertValidPortfolioData } from "@/content/portfolio.validator";
 
 export default function HomePage() {
-  const { profile, projects } = assertValidPortfolioData(portfolioData);
+  const validatedData = assertValidPortfolioData(portfolioData);
+  const { profile, projects } = validatedData;
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-6 py-12 font-sans">
-      <header className="flex flex-col gap-3 border-b border-zinc-200 pb-6 dark:border-zinc-800">
-        <p className="text-sm font-mono uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-          {profile.role}
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {profile.name}
-        </h1>
-        <p className="text-base text-zinc-700 dark:text-zinc-300">
-          {profile.headline}
-        </p>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {profile.summary}
-        </p>
-        <nav aria-label="Machine-readable endpoints" className="pt-2">
-          <Link
-            href="/llms.txt"
-            className="text-sm font-mono underline underline-offset-4"
-          >
-            /llms.txt
-          </Link>
-        </nav>
-      </header>
+    <>
+      <OrbitalPortfolioView data={validatedData} />
 
-      <section aria-labelledby="projects-heading" className="flex flex-col gap-6">
-        <h2 id="projects-heading" className="text-xl font-semibold">
-          Projects ({projects.length})
-        </h2>
-        <ul className="flex flex-col gap-6">
-          {projects.map((project) => (
-            <li
-              key={project.id}
-              className="rounded-md border border-zinc-200 p-5 dark:border-zinc-800"
-            >
-              <article className="flex flex-col gap-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="text-lg font-semibold">
-                    <Link
-                      href={`/projects/${project.slug}`}
-                      className="underline decoration-zinc-400 underline-offset-4 hover:decoration-current"
-                    >
-                      {project.title}
-                    </Link>
-                  </h3>
-                  <span className="text-sm font-mono text-zinc-600 dark:text-zinc-400">
-                    {project.role} · {project.year}
-                  </span>
-                </div>
-                <p className="text-sm text-zinc-700 dark:text-zinc-300">
-                  {project.tagline}
-                </p>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                  <strong>Architecture:</strong> {project.architectureSummary}
-                </p>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                  <strong>Hardest Challenge:</strong> {project.hardestChallenge}
-                </p>
-                <ul
-                  aria-label={`${project.title} tech stack`}
-                  className="flex flex-wrap gap-2 pt-1"
+      <aside
+        aria-label="Portfolio summary and project directory"
+        className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:inset-x-4 focus-within:top-4 focus-within:z-50 focus-within:mx-auto focus-within:max-h-[85dvh] focus-within:max-w-3xl focus-within:overflow-y-auto focus-within:rounded-2xl focus-within:border focus-within:border-zinc-700 focus-within:bg-zinc-950 focus-within:p-6 focus-within:text-zinc-100 focus-within:shadow-2xl"
+      >
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2 border-b border-zinc-800 pb-4">
+            <p className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+              {profile.role}
+            </p>
+            <h1 className="text-2xl font-semibold tracking-tight text-white">
+              {profile.name}
+            </h1>
+            <p className="text-sm text-zinc-200">{profile.headline}</p>
+            <p className="text-sm text-zinc-400">{profile.summary}</p>
+            <nav aria-label="Machine-readable endpoints" className="pt-1">
+              <Link
+                href="/llms.txt"
+                className="font-mono text-xs text-zinc-200 underline underline-offset-4"
+              >
+                /llms.txt
+              </Link>
+            </nav>
+          </div>
+
+          <section aria-labelledby="sr-projects-heading" className="flex flex-col gap-4">
+            <h2 id="sr-projects-heading" className="text-lg font-semibold text-white">
+              Projects ({projects.length})
+            </h2>
+            <ul className="flex flex-col gap-4">
+              {projects.map((project) => (
+                <li
+                  key={project.id}
+                  className="rounded-lg border border-zinc-800 p-4"
                 >
-                  {project.techStack.map((tech) => (
-                    <li
-                      key={tech}
-                      className="rounded border border-zinc-300 px-2 py-0.5 text-xs font-mono dark:border-zinc-700"
+                  <article className="flex flex-col gap-1.5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="text-base font-semibold text-white">
+                        <Link
+                          href={`/projects/${project.slug}`}
+                          className="underline underline-offset-4"
+                        >
+                          {project.title}
+                        </Link>
+                      </h3>
+                      <span className="font-mono text-xs text-zinc-400">
+                        {project.role} · {project.year}
+                      </span>
+                    </div>
+                    <p className="text-sm text-zinc-200">{project.tagline}</p>
+                    <p className="text-xs text-zinc-400">
+                      <strong>Architecture:</strong> {project.architectureSummary}
+                    </p>
+                    <p className="text-xs text-zinc-400">
+                      <strong>Hardest Challenge:</strong> {project.hardestChallenge}
+                    </p>
+                    <ul
+                      aria-label={`${project.title} tech stack`}
+                      className="flex flex-wrap gap-1.5 pt-1"
                     >
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+                      {project.techStack.map((tech) => (
+                        <li
+                          key={tech}
+                          className="rounded border border-zinc-700 px-2 py-0.5 font-mono text-xs text-zinc-300"
+                        >
+                          {tech}
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </aside>
+    </>
   );
 }

@@ -1,0 +1,22 @@
+{
+  "id": "moon-polyglot",
+  "slug": "polyglot",
+  "title": "Polyglot",
+  "tagline": "TODO_REPLACE_WITH_REAL_COPY: Multi-language learning and translation workflow platform.",
+  "role": "Fullstack Engineer",
+  "year": 2026,
+  "techStack": [
+    "TypeScript",
+    "Next.js",
+    "PostgreSQL",
+    "Docker"
+  ],
+  "architectureSummary": "TODO_REPLACE_WITH_REAL_COPY: Modular web application separating API domain services, persistent PostgreSQL storage, and typed frontend views.",
+  "hardestChallenge": "TODO_REPLACE_WITH_REAL_COPY: Keeping cross-locale state consistent under concurrent user edits while preserving sub-second page responsiveness.",
+  "metrics": [
+    "TODO_REPLACE_WITH_REAL_COPY: Placeholder latency and adoption metrics."
+  ],
+  "links": {
+    "repo": "https://github.com/TODO_REPLACE_WITH_REAL_COPY/polyglot"
+  }
+}

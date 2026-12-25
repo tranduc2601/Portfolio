@@ -1,11 +1,13 @@
 import type { NextConfig } from "next";
 
 /**
- * Baseline Content-Security-Policy for static Next.js App Router:
+ * Baseline Content-Security-Policy for static Next.js App Router + WebGL/R3F:
  * - 'unsafe-inline' is permitted in script-src/style-src so Next.js static
- *   hydration payloads and inline styles work without per-request nonce middleware.
- * - Phase 2 Review: When Three.js / R3F / WebGL workers or shaders are added,
- *   re-verify worker-src/blob: and shader/texture directives without loosening frame-ancestors/object-src.
+ *   hydration payloads and inline styles (GSAP/Lenis/R3F canvas sizing) work
+ *   without per-request nonce middleware.
+ * - worker-src 'self' blob: and connect-src 'self' data: blob: support Three.js / R3F
+ *   workers and blob/data textures while keeping external origins, object-src, and
+ *   frame-ancestors locked down.
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -13,7 +15,8 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' data: blob:",
+  "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
