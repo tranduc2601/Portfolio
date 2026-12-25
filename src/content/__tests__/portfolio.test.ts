@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import nextConfig from "../../../next.config";
 import { GET as getLlmsTxt } from "@/app/llms.txt/route";
 import { portfolioData } from "@/content/portfolio.data";
 import type { PortfolioData } from "@/content/portfolio.types";
@@ -87,6 +88,132 @@ describe("validatePortfolioData", () => {
 
     expect(result.valid).toBe(false);
     expect(result.errors.some((e) => /title/i.test(e))).toBe(true);
+  });
+
+  it("rejects unsafe or non-https link protocols in profile.links", () => {
+    const base = clonePortfolioData();
+    const unsafeProfileLinks: PortfolioData = {
+      ...base,
+      profile: {
+        ...base.profile,
+        links: {
+          github: "data:text/html,<script>alert(1)</script>",
+          linkedin: "http://linkedin.com/in/example",
+          website: "javascript:alert(1)",
+          email: "javascript:alert(1)",
+        },
+      },
+    };
+
+    const result = validatePortfolioData(unsafeProfileLinks);
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => /profile\.links\.github/i.test(e))).toBe(
+      true
+    );
+    expect(result.errors.some((e) => /profile\.links\.linkedin/i.test(e))).toBe(
+      true
+    );
+    expect(result.errors.some((e) => /profile\.links\.website/i.test(e))).toBe(
+      true
+    );
+    expect(result.errors.some((e) => /profile\.links\.email/i.test(e))).toBe(
+      true
+    );
+  });
+
+  it("rejects unsafe or non-https link protocols in project.links", () => {
+    const base = clonePortfolioData();
+    const unsafeProjectLinks: PortfolioData = {
+      ...base,
+      projects: base.projects.map((project, index) =>
+        index === 0
+          ? {
+              ...project,
+              links: {
+                repo: "javascript:alert(1)",
+                live: "data:text/html,<h1>injected</h1>",
+                caseStudy: "http://example.com/case-study",
+              },
+            }
+          : project
+      ),
+    };
+
+    const result = validatePortfolioData(unsafeProjectLinks);
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => /projects\[0\]\.links\.repo/i.test(e))).toBe(
+      true
+    );
+    expect(result.errors.some((e) => /projects\[0\]\.links\.live/i.test(e))).toBe(
+      true
+    );
+    expect(
+      result.errors.some((e) => /projects\[0\]\.links\.caseStudy/i.test(e))
+    ).toBe(true);
+  });
+
+  it("accepts valid https URLs and mailto email links", () => {
+    const base = clonePortfolioData();
+    const validLinksData: PortfolioData = {
+      ...base,
+      profile: {
+        ...base.profile,
+        links: {
+          github: "https://github.com/tranduc2601",
+          linkedin: "https://linkedin.com/in/example",
+          website: "https://example.com",
+          email: "mailto:dev@example.com",
+        },
+      },
+      projects: base.projects.map((project, index) =>
+        index === 0
+          ? {
+              ...project,
+              links: {
+                repo: "https://github.com/tranduc2601/Portfolio",
+                live: "https://portfolio.example.com",
+                caseStudy: "https://portfolio.example.com/projects/polyglot",
+              },
+            }
+          : project
+      ),
+    };
+
+    const result = validatePortfolioData(validLinksData);
+
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual([]);
+  });
+});
+
+describe("nextConfig security headers", () => {
+  it("configures baseline security headers for /:path*", async () => {
+    expect(typeof nextConfig.headers).toBe("function");
+    const headerRules = await nextConfig.headers!();
+    const globalRule = headerRules.find((rule) => rule.source === "/:path*");
+
+    expect(globalRule).toBeDefined();
+
+    const headerMap = new Map(
+      (globalRule?.headers ?? []).map((header) => [header.key, header.value])
+    );
+
+    expect(headerMap.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(headerMap.get("Referrer-Policy")).toBe(
+      "strict-origin-when-cross-origin"
+    );
+    expect(headerMap.get("X-Frame-Options")).toBe("DENY");
+    expect(headerMap.get("Permissions-Policy")).toBe(
+      "camera=(), microphone=(), geolocation=()"
+    );
+
+    const csp = headerMap.get("Content-Security-Policy");
+    expect(csp).toBeDefined();
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("object-src 'none'");
   });
 });
 

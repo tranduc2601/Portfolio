@@ -1,9 +1,91 @@
-import type { PortfolioData, ProjectMoon, ValidationResult } from "./portfolio.types";
+import type {
+  PortfolioData,
+  ProfileLinks,
+  ProjectLinks,
+  ProjectMoon,
+  ValidationResult,
+} from "./portfolio.types";
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const HTTPS_ONLY_PROTOCOLS: ReadonlySet<string> = new Set(["https:"]);
+const MAILTO_ONLY_PROTOCOLS: ReadonlySet<string> = new Set(["mailto:"]);
 
 function isNonEmptyString(value: string): boolean {
   return typeof value === "string" && value.trim().length > 0;
+}
+
+function validateLinkUrl(
+  value: string | undefined,
+  fieldPath: string,
+  allowedProtocols: ReadonlySet<string>
+): string | null {
+  if (value === undefined) {
+    return null;
+  }
+
+  if (!isNonEmptyString(value)) {
+    return `${fieldPath} must be a non-empty URL string when provided`;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(value.trim());
+  } catch {
+    return `${fieldPath} must be a valid URL (received "${value}")`;
+  }
+
+  if (!allowedProtocols.has(parsed.protocol)) {
+    return `${fieldPath} uses disallowed protocol "${parsed.protocol}" (allowed: ${Array.from(allowedProtocols).join(", ")})`;
+  }
+
+  if (parsed.protocol === "https:" && parsed.hostname.trim().length === 0) {
+    return `${fieldPath} must include a non-empty hostname`;
+  }
+
+  if (
+    parsed.protocol === "mailto:" &&
+    (!parsed.pathname.includes("@") || parsed.pathname.trim().length < 3)
+  ) {
+    return `${fieldPath} must contain a valid mailto: address`;
+  }
+
+  return null;
+}
+
+function validateProfileLinks(links: ProfileLinks): readonly string[] {
+  const candidates: readonly (string | null)[] = [
+    validateLinkUrl(links.github, "profile.links.github", HTTPS_ONLY_PROTOCOLS),
+    validateLinkUrl(
+      links.linkedin,
+      "profile.links.linkedin",
+      HTTPS_ONLY_PROTOCOLS
+    ),
+    validateLinkUrl(
+      links.website,
+      "profile.links.website",
+      HTTPS_ONLY_PROTOCOLS
+    ),
+    validateLinkUrl(links.email, "profile.links.email", MAILTO_ONLY_PROTOCOLS),
+  ];
+
+  return candidates.filter((error): error is string => error !== null);
+}
+
+function validateProjectLinks(
+  links: ProjectLinks,
+  prefix: string
+): readonly string[] {
+  const candidates: readonly (string | null)[] = [
+    validateLinkUrl(links.repo, `${prefix}.links.repo`, HTTPS_ONLY_PROTOCOLS),
+    validateLinkUrl(links.live, `${prefix}.links.live`, HTTPS_ONLY_PROTOCOLS),
+    validateLinkUrl(
+      links.caseStudy,
+      `${prefix}.links.caseStudy`,
+      HTTPS_ONLY_PROTOCOLS
+    ),
+  ];
+
+  return candidates.filter((error): error is string => error !== null);
 }
 
 function validateProject(
@@ -67,6 +149,8 @@ function validateProject(
     errors.push(`${prefix}.techStack must contain non-empty strings`);
   }
 
+  errors.push(...validateProjectLinks(project.links, prefix));
+
   return errors;
 }
 
@@ -88,6 +172,8 @@ export function validatePortfolioData(data: PortfolioData): ValidationResult {
   if (!isNonEmptyString(data.profile.summary)) {
     errors.push("profile.summary must be a non-empty string");
   }
+
+  errors.push(...validateProfileLinks(data.profile.links));
 
   if (data.projects.length === 0) {
     errors.push("projects must contain at least one project");
