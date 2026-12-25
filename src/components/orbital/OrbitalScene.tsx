@@ -21,13 +21,13 @@ export interface OrbitalSceneProps {
   readonly onSelectProject: (index: number) => void;
 }
 
-const STUDIO_BACKDROP_COLOR = "#090a0d";
+const STUDIO_BACKDROP_COLOR = "#07080b";
 const BASE_CAMERA_X = 0;
-const BASE_CAMERA_Y = 1.35;
-const BASE_CAMERA_Z = 11.2;
+const BASE_CAMERA_Y = 1.42;
+const BASE_CAMERA_Z = 12.1;
 const INCLINATION_RAD = (ORBIT_STAGE_INCLINATION_DEG * Math.PI) / 180;
 const CAMERA_DAMP_LAMBDA = 4.5;
-const VISUAL_DAMP_LAMBDA = 7;
+const VISUAL_DAMP_LAMBDA = 7.5;
 
 export function OrbitalScene({
   projects,
@@ -36,9 +36,14 @@ export function OrbitalScene({
   reducedMotion,
   onSelectProject,
 }: OrbitalSceneProps): React.ReactElement {
+  const elapsedRef = useRef(0);
   const coreGroupRef = useRef<THREE.Group | null>(null);
+  const innerCoreRef = useRef<THREE.Mesh | null>(null);
   const satelliteGroupRefs = useRef<Array<THREE.Group | null>>([]);
   const slabMaterialRefs = useRef<Array<THREE.MeshStandardMaterial | null>>([]);
+  const insetMaterialRefs = useRef<Array<THREE.MeshStandardMaterial | null>>(
+    []
+  );
   const trimMaterialRefs = useRef<Array<THREE.MeshStandardMaterial | null>>([]);
   const indicatorMaterialRefs = useRef<Array<THREE.MeshStandardMaterial | null>>(
     []
@@ -54,6 +59,7 @@ export function OrbitalScene({
 
   useFrame((state, delta) => {
     const clampedDelta = Math.min(Math.max(delta, 0), 0.1);
+    elapsedRef.current += clampedDelta;
     const scrollProgress = scrollProgressRef.current ?? 0;
 
     const layout = computeAutoOrbitNodes(projects.length, scrollProgress, {
@@ -76,12 +82,36 @@ export function OrbitalScene({
       const isSelected = reducedMotion ? index === activeIndex : node.isActive;
       const weight = computeNodeVisualWeight(node, isSelected);
 
+      // Sharpen foreground-vs-background depth hierarchy while preserving bounded weight ranges.
+      const targetScale = isSelected ? weight.scale * 1.04 : weight.scale * 0.94;
+      const targetSlabOpacity = isSelected
+        ? weight.opacity
+        : Math.max(0.28, weight.opacity * 0.68);
+      const targetInsetOpacity = isSelected
+        ? Math.min(1, weight.opacity)
+        : Math.max(0.24, weight.opacity * 0.6);
+      const targetSlabEmissive = isSelected
+        ? weight.emissiveIntensity * 0.42
+        : weight.emissiveIntensity * 0.14;
+      const targetTrimOpacity = isSelected
+        ? 1
+        : Math.max(0.32, weight.opacity * 0.72);
+      const targetTrimEmissive = isSelected
+        ? weight.emissiveIntensity * 1.38
+        : weight.emissiveIntensity * 0.38;
+      const targetIndicatorOpacity = isSelected
+        ? 1
+        : Math.max(0.22, weight.opacity * 0.52);
+      const targetIndicatorEmissive = isSelected
+        ? weight.emissiveIntensity * 1.72
+        : weight.emissiveIntensity * 0.28;
+
       if (reducedMotion) {
-        group.scale.setScalar(weight.scale);
+        group.scale.setScalar(targetScale);
       } else {
         const nextScale = THREE.MathUtils.damp(
           group.scale.x,
-          weight.scale,
+          targetScale,
           VISUAL_DAMP_LAMBDA,
           clampedDelta
         );
@@ -91,18 +121,30 @@ export function OrbitalScene({
       const slabMaterial = slabMaterialRefs.current[index];
       if (slabMaterial) {
         slabMaterial.opacity = reducedMotion
-          ? weight.opacity
+          ? targetSlabOpacity
           : THREE.MathUtils.damp(
               slabMaterial.opacity,
-              weight.opacity,
+              targetSlabOpacity,
               VISUAL_DAMP_LAMBDA,
               clampedDelta
             );
         slabMaterial.emissiveIntensity = reducedMotion
-          ? weight.emissiveIntensity * 0.35
+          ? targetSlabEmissive
           : THREE.MathUtils.damp(
               slabMaterial.emissiveIntensity,
-              weight.emissiveIntensity * 0.35,
+              targetSlabEmissive,
+              VISUAL_DAMP_LAMBDA,
+              clampedDelta
+            );
+      }
+
+      const insetMaterial = insetMaterialRefs.current[index];
+      if (insetMaterial) {
+        insetMaterial.opacity = reducedMotion
+          ? targetInsetOpacity
+          : THREE.MathUtils.damp(
+              insetMaterial.opacity,
+              targetInsetOpacity,
               VISUAL_DAMP_LAMBDA,
               clampedDelta
             );
@@ -111,18 +153,18 @@ export function OrbitalScene({
       const trimMaterial = trimMaterialRefs.current[index];
       if (trimMaterial) {
         trimMaterial.opacity = reducedMotion
-          ? weight.opacity
+          ? targetTrimOpacity
           : THREE.MathUtils.damp(
               trimMaterial.opacity,
-              weight.opacity,
+              targetTrimOpacity,
               VISUAL_DAMP_LAMBDA,
               clampedDelta
             );
         trimMaterial.emissiveIntensity = reducedMotion
-          ? weight.emissiveIntensity
+          ? targetTrimEmissive
           : THREE.MathUtils.damp(
               trimMaterial.emissiveIntensity,
-              weight.emissiveIntensity,
+              targetTrimEmissive,
               VISUAL_DAMP_LAMBDA,
               clampedDelta
             );
@@ -131,18 +173,18 @@ export function OrbitalScene({
       const indicatorMaterial = indicatorMaterialRefs.current[index];
       if (indicatorMaterial) {
         indicatorMaterial.opacity = reducedMotion
-          ? weight.opacity
+          ? targetIndicatorOpacity
           : THREE.MathUtils.damp(
               indicatorMaterial.opacity,
-              weight.opacity,
+              targetIndicatorOpacity,
               VISUAL_DAMP_LAMBDA,
               clampedDelta
             );
         indicatorMaterial.emissiveIntensity = reducedMotion
-          ? weight.emissiveIntensity * 1.15
+          ? targetIndicatorEmissive
           : THREE.MathUtils.damp(
               indicatorMaterial.emissiveIntensity,
-              weight.emissiveIntensity * 1.15,
+              targetIndicatorEmissive,
               VISUAL_DAMP_LAMBDA,
               clampedDelta
             );
@@ -150,9 +192,13 @@ export function OrbitalScene({
     }
 
     if (coreGroupRef.current && !reducedMotion) {
-      coreGroupRef.current.rotation.y += clampedDelta * 0.22;
+      coreGroupRef.current.rotation.y += clampedDelta * 0.2;
       coreGroupRef.current.rotation.x =
-        Math.sin(state.clock.elapsedTime * 0.35) * 0.08;
+        Math.sin(elapsedRef.current * 0.32) * 0.075;
+    }
+
+    if (innerCoreRef.current && !reducedMotion) {
+      innerCoreRef.current.rotation.y -= clampedDelta * 0.14;
     }
 
     const offset = computeCameraTargetOffset(
@@ -211,72 +257,104 @@ export function OrbitalScene({
   return (
     <>
       <color attach="background" args={[STUDIO_BACKDROP_COLOR]} />
-      <fog attach="fog" args={[STUDIO_BACKDROP_COLOR, 14, 28]} />
+      <fog attach="fog" args={[STUDIO_BACKDROP_COLOR, 13.5, 26.5]} />
 
-      <ambientLight intensity={0.3} color="#dce1ec" />
-      <hemisphereLight args={["#f4ede2", "#11141c", 0.55]} />
-      <directionalLight position={[6, 8, 7]} intensity={2.15} color="#fff6e8" />
+      {/* Calibrated 3-point obsidian studio lighting rig */}
+      <ambientLight intensity={0.24} color="#cfd8ea" />
+      <hemisphereLight args={["#f7f0e4", "#0c0f17", 0.48]} />
+      <directionalLight position={[5.5, 7.5, 8.5]} intensity={2.45} color="#fff7eb" />
       <directionalLight
-        position={[-7, 4, -6]}
-        intensity={1.35}
-        color="#c9d7ef"
+        position={[-7.5, 4.5, -6.5]}
+        intensity={1.65}
+        color="#bfd2f2"
       />
       <pointLight
-        position={[0, -3.4, 4.2]}
-        intensity={0.75}
-        distance={14}
+        position={[0, -2.9, 3.9]}
+        intensity={0.95}
+        distance={13}
         decay={2}
-        color="#e6cfa8"
+        color="#e8d2ac"
+      />
+      <pointLight
+        position={[0, 1.35, 7.2]}
+        intensity={0.68}
+        distance={11}
+        decay={2}
+        color="#f5ead6"
       />
 
-      {/* Minimal dark studio geometric core */}
+      {/* Sculptural obsidian glass and anodized-metal architectural core */}
       <group ref={coreGroupRef} position={[0, 0, 0]}>
         <mesh>
-          <octahedronGeometry args={[1.08, 0]} />
+          <octahedronGeometry args={[1.06, 0]} />
           <meshPhysicalMaterial
-            color="#1b1f29"
-            roughness={0.14}
-            metalness={0.2}
-            transmission={0.52}
-            ior={1.45}
-            thickness={0.75}
+            color="#151923"
+            roughness={0.09}
+            metalness={0.18}
+            transmission={0.58}
+            ior={1.52}
+            thickness={0.9}
             clearcoat={1}
-            clearcoatRoughness={0.08}
+            clearcoatRoughness={0.05}
+            reflectivity={0.92}
           />
         </mesh>
 
-        <mesh rotation={[0, Math.PI / 4, 0]}>
-          <octahedronGeometry args={[0.56, 0]} />
+        <mesh ref={innerCoreRef} rotation={[0, Math.PI / 4, 0]}>
+          <octahedronGeometry args={[0.52, 0]} />
           <meshStandardMaterial
-            color="#2c313e"
-            metalness={0.88}
-            roughness={0.22}
-            emissive="#c9b48d"
-            emissiveIntensity={0.16}
+            color="#262b38"
+            metalness={0.92}
+            roughness={0.18}
+            emissive="#d6c7a9"
+            emissiveIntensity={0.22}
           />
         </mesh>
 
         <mesh rotation={[Math.PI / 2.25, 0, 0]}>
-          <torusGeometry args={[1.48, 0.011, 16, 96]} />
+          <torusGeometry args={[1.44, 0.009, 16, 120]} />
           <meshStandardMaterial
-            color="#c8ba9f"
-            metalness={0.85}
-            roughness={0.25}
+            color="#d6c7a9"
+            metalness={0.9}
+            roughness={0.2}
+            emissive="#c9b48d"
+            emissiveIntensity={0.12}
+          />
+        </mesh>
+
+        <mesh rotation={[Math.PI / 3.4, Math.PI / 2.6, 0]}>
+          <torusGeometry args={[1.68, 0.005, 12, 120]} />
+          <meshStandardMaterial
+            color="#8b95ab"
+            metalness={0.75}
+            roughness={0.3}
+            transparent
+            opacity={0.28}
           />
         </mesh>
       </group>
 
-      {/* Hairline architectural orbital guide ring (matches orbit-layout.ts tilt) */}
+      {/* Crisp architectural hairline orbital guide rings (matches orbit-layout.ts tilt) */}
       {!reducedMotion ? (
         <group rotation={[0, 0, INCLINATION_RAD]}>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[ORBIT_STAGE_RADIUS, 0.012, 16, 160]} />
+            <torusGeometry args={[ORBIT_STAGE_RADIUS, 0.009, 16, 192]} />
             <meshStandardMaterial
-              color="#767d8f"
-              metalness={0.65}
+              color="#8d96ab"
+              metalness={0.75}
+              roughness={0.28}
+              transparent
+              opacity={0.44}
+            />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[ORBIT_STAGE_RADIUS + 0.32, 0.0045, 12, 192]} />
+            <meshStandardMaterial
+              color="#d6c7a9"
+              metalness={0.7}
               roughness={0.35}
               transparent
-              opacity={0.45}
+              opacity={0.16}
             />
           </mesh>
         </group>
@@ -286,21 +364,21 @@ export function OrbitalScene({
             args={[
               Math.max(projects.length - 1, 1) * ORBIT_REDUCED_MOTION_SPACING +
                 1.4,
-              0.014,
-              0.014,
+              0.011,
+              0.011,
             ]}
           />
           <meshStandardMaterial
-            color="#767d8f"
-            metalness={0.65}
-            roughness={0.35}
+            color="#8d96ab"
+            metalness={0.72}
+            roughness={0.3}
             transparent
-            opacity={0.45}
+            opacity={0.44}
           />
         </mesh>
       )}
 
-      {/* Architectural floating project satellites */}
+      {/* Architectural anodized obsidian project monoliths */}
       {projects.map((project, index) => (
         <group
           key={project.id}
@@ -311,16 +389,16 @@ export function OrbitalScene({
           onPointerOver={handlePointerOver}
           onPointerOut={handlePointerOut}
         >
-          {/* Main matte obsidian architectural monolith */}
+          {/* Main matte obsidian architectural slab */}
           <mesh>
-            <boxGeometry args={[1.22, 0.74, 0.14]} />
+            <boxGeometry args={[1.24, 0.76, 0.14]} />
             <meshStandardMaterial
               ref={(material) => {
                 slabMaterialRefs.current[index] = material;
               }}
-              color="#171a22"
-              metalness={0.68}
-              roughness={0.26}
+              color="#151821"
+              metalness={0.74}
+              roughness={0.22}
               emissive="#c9b48d"
               emissiveIntensity={0.08}
               transparent
@@ -328,37 +406,52 @@ export function OrbitalScene({
             />
           </mesh>
 
-          {/* Upper brushed-metal hairline trim */}
-          <mesh position={[0, 0.38, 0]}>
-            <boxGeometry args={[1.26, 0.026, 0.165]} />
+          {/* Recessed machined front plate for sharper studio specular contrast */}
+          <mesh position={[0, -0.02, 0.072]}>
+            <boxGeometry args={[1.1, 0.6, 0.01]} />
+            <meshStandardMaterial
+              ref={(material) => {
+                insetMaterialRefs.current[index] = material;
+              }}
+              color="#0e1118"
+              metalness={0.82}
+              roughness={0.18}
+              transparent
+              opacity={0.85}
+            />
+          </mesh>
+
+          {/* Upper brushed champagne-anodized hairline trim */}
+          <mesh position={[0, 0.388, 0]}>
+            <boxGeometry args={[1.27, 0.024, 0.164]} />
             <meshStandardMaterial
               ref={(material) => {
                 trimMaterialRefs.current[index] = material;
               }}
-              color="#d6c7a9"
-              metalness={0.86}
-              roughness={0.2}
-              emissive="#e5d3b0"
-              emissiveIntensity={0.2}
+              color="#e3d4b7"
+              metalness={0.9}
+              roughness={0.16}
+              emissive="#ebd9b5"
+              emissiveIntensity={0.24}
               transparent
-              opacity={0.9}
+              opacity={0.92}
             />
           </mesh>
 
-          {/* Subtle warm architectural status bar on front face */}
-          <mesh position={[-0.24, -0.18, 0.078]}>
-            <boxGeometry args={[0.42, 0.032, 0.016]} />
+          {/* Precision warm status datum bar on front face */}
+          <mesh position={[-0.26, -0.19, 0.081]}>
+            <boxGeometry args={[0.4, 0.028, 0.014]} />
             <meshStandardMaterial
               ref={(material) => {
                 indicatorMaterialRefs.current[index] = material;
               }}
-              color="#efe3cb"
-              metalness={0.4}
-              roughness={0.25}
-              emissive="#f0d9ad"
-              emissiveIntensity={0.3}
+              color="#f5e9d2"
+              metalness={0.45}
+              roughness={0.2}
+              emissive="#f3ddb2"
+              emissiveIntensity={0.34}
               transparent
-              opacity={0.9}
+              opacity={0.92}
             />
           </mesh>
         </group>

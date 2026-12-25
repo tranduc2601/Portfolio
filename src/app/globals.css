@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: #07080b;
+  --surface: #101219;
+  --surface-elevated: #171a24;
+  --foreground: #f4f3ef;
+  --muted: #b0b5c2;
+  --accent: #d6c7a9;
+  --accent-bright: #f0e4cc;
+  --border-subtle: rgba(255, 255, 255, 0.1);
 }
 
 @theme inline {
@@ -12,15 +19,55 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--background);
+  color: var(--foreground);
+  overflow-x: clip;
+  scrollbar-color: rgba(214, 199, 169, 0.28) #07080b;
+  scrollbar-width: thin;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: rgba(214, 199, 169, 0.28);
+  color: #faf8f3;
+}
+
+@layer base {
+  :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid #e6d7b9;
+    outline-offset: 2px;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #07080b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(214, 199, 169, 0.24);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(214, 199, 169, 0.42);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .obsidian-glass {
+    background-color: #0d0f15 !important;
+    backdrop-filter: none !important;
+  }
 }

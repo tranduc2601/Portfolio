@@ -30,12 +30,13 @@ export function OrbitalStagePlaceholder(): ReactElement {
     <div
       data-testid="orbital-stage-placeholder"
       aria-hidden="true"
-      className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#090a0d]"
+      className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#07080b]"
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(214,199,169,0.10),rgba(9,10,13,0)_58%)]" />
-      <div className="pointer-events-none h-72 w-72 rounded-full border border-white/10 sm:h-96 sm:w-96" />
-      <div className="pointer-events-none absolute flex h-12 w-12 rotate-45 items-center justify-center border border-[#d6c7a9]/35 bg-[#141720]/85 shadow-[0_0_32px_rgba(214,199,169,0.10)]">
-        <div className="h-4 w-4 border border-[#d6c7a9]/50 bg-[#232836]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(214,199,169,0.12),rgba(13,15,21,0.35)_38%,rgba(7,8,11,0)_64%)]" />
+      <div className="pointer-events-none h-80 w-80 rounded-full border border-white/[0.06] sm:h-[26rem] sm:w-[26rem]" />
+      <div className="pointer-events-none absolute h-64 w-64 rounded-full border border-[#d6c7a9]/20 sm:h-80 sm:w-80" />
+      <div className="pointer-events-none absolute flex h-12 w-12 rotate-45 items-center justify-center border border-[#d6c7a9]/45 bg-[#12151f]/90 shadow-[0_8px_32px_rgba(0,0,0,0.65)]">
+        <div className="h-4 w-4 border border-[#f0e4cc]/60 bg-[#232836]" />
       </div>
     </div>
   );

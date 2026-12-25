@@ -2,22 +2,28 @@
   "id": "moon-portfolio-core",
   "slug": "portfolio-core",
   "title": "Portfolio-Core",
-  "tagline": "TODO_REPLACE_WITH_REAL_COPY: SSOT-driven interactive engineering portfolio with AI-readable metadata.",
+  "tagline": "AI-first interactive engineering portfolio uniting a typed JSON SSOT with Next.js 16, React Three Fiber 9, and GSAP/Lenis scroll choreography.",
   "role": "Creator & Fullstack Engineer",
   "year": 2026,
   "techStack": [
-    "Next.js",
-    "React",
+    "Next.js 16",
+    "React 19",
     "TypeScript",
+    "Three.js",
+    "React Three Fiber 9",
+    "GSAP",
+    "Lenis",
     "Tailwind CSS",
     "Vitest"
   ],
-  "architectureSummary": "TODO_REPLACE_WITH_REAL_COPY: Strict TypeScript single source of truth feeding semantic HTML, runtime validation, and an automated /llms.txt endpoint.",
-  "hardestChallenge": "TODO_REPLACE_WITH_REAL_COPY: Designing a zero-drift content contract capable of powering both semantic web views and future 3D orbital scenes.",
+  "architectureSummary": "Strict TypeScript Single Source of Truth (SSOT) loading deterministic JSON project registries with computed orbital layouts to drive a client-only React Three Fiber 9 3D stage (next/dynamic ssr: false + WebGL ErrorBoundary), GSAP ScrollTrigger + Lenis scroll-crafted HUD, accessible Fast View overlay, static /projects/[slug] case studies, Next.js 16 proxy hard-404 routing, XSS-safe Schema.org JSON-LD, and /llms.txt.",
+  "hardestChallenge": "Synchronizing continuous Lenis and GSAP ScrollTrigger scroll progress with Three.js orbital framing without React re-render churn or SSR/WebGL hydration breaks, while preserving hard HTTP 404 semantics for unknown project slugs under Next.js 16 cacheComponents via src/proxy.ts and strict CSP headers allowing WebGL workers.",
   "metrics": [
-    "TODO_REPLACE_WITH_REAL_COPY: 100% typed SSOT validation and automated build/lint/test gates."
+    "Single validated SSOT powering /, static /projects/[slug] routes, Schema.org JSON-LD @graph, /sitemap.xml, /robots.txt, and /llms.txt",
+    "Deterministic auto-orbit math with DPR clamping (1 to 1.5), prefers-reduced-motion static layout, keyboard navigation, and WebGL context-loss fallback",
+    "Hardened Next.js 16 delivery with strict https:/mailto: URL validation, baseline CSP/security headers, and proxy-enforced hard HTTP 404 routing"
   ],
   "links": {
-    "repo": "https://github.com/TODO_REPLACE_WITH_REAL_COPY/portfolio-core"
+    "repo": "https://github.com/tranduc2601/Portfolio"
   }
 }

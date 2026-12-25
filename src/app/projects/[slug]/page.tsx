@@ -82,56 +82,49 @@ export default async function ProjectCaseStudyPage({
   const externalLinks = getVerifiedExternalLinks(project.links);
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-10 px-6 py-12 sm:px-8 sm:py-16">
-      <nav aria-label="Case study navigation" className="flex items-center">
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-10 overflow-x-clip px-5 py-10 text-[#f4f3ef] sm:px-8 sm:py-16">
+      <nav
+        aria-label="Case study navigation"
+        className="flex flex-wrap items-center justify-between gap-3"
+      >
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-3.5 py-2 text-sm font-medium text-neutral-800 transition-colors hover:border-neutral-300 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-800 dark:text-neutral-200 dark:hover:border-neutral-700 dark:hover:bg-neutral-900 dark:focus-visible:outline-neutral-100"
+          className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-white/14 bg-[#12151f] px-3.5 py-2 text-sm font-medium text-zinc-100 transition-colors hover:border-[#d6c7a9]/60 hover:bg-[#1a1e2b] hover:text-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9]"
         >
           <span aria-hidden="true">&larr;</span>
           <span>Back to Portfolio</span>
         </Link>
+
+        <span className="font-mono text-xs tabular-nums text-[#d6c7a9]">
+          Case Study / {project.year}
+        </span>
       </nav>
 
-      <header className="space-y-4 border-b border-neutral-200 pb-8 dark:border-neutral-800">
-        <div className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
-          <span>Case Study</span>
-          <span aria-hidden="true">/</span>
-          <span>{project.year}</span>
-          <span aria-hidden="true">/</span>
-          <span>{project.role}</span>
-        </div>
-
-        <h1 className="text-3xl font-bold tracking-tight text-neutral-950 dark:text-neutral-50 sm:text-4xl">
+      <header className="space-y-5 border-b border-white/10 pb-8">
+        <h1 className="text-balance text-3xl font-semibold tracking-tight text-[#faf8f3] sm:text-5xl">
           {project.title}
         </h1>
 
-        <p className="max-w-3xl text-base leading-7 text-neutral-700 dark:text-neutral-300 sm:text-lg">
+        <p className="max-w-[65ch] break-words text-base leading-relaxed text-zinc-200 sm:text-lg">
           {project.tagline}
         </p>
 
-        <dl className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-3">
-          <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900/50">
-            <dt className="font-mono text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-              Role
-            </dt>
-            <dd className="mt-1 text-sm font-medium text-neutral-900 dark:text-neutral-100">
+        <dl className="grid grid-cols-1 gap-3.5 pt-2 sm:grid-cols-3">
+          <div className="rounded-xl border border-white/10 bg-[#10121a]/90 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+            <dt className="font-mono text-xs text-[#d6c7a9]">Role</dt>
+            <dd className="mt-1 text-sm font-medium text-[#faf8f3]">
               {project.role}
             </dd>
           </div>
-          <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900/50">
-            <dt className="font-mono text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-              Year
-            </dt>
-            <dd className="mt-1 text-sm font-medium text-neutral-900 dark:text-neutral-100">
+          <div className="rounded-xl border border-white/10 bg-[#10121a]/90 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+            <dt className="font-mono text-xs text-[#d6c7a9]">Year</dt>
+            <dd className="mt-1 font-mono text-sm font-medium tabular-nums text-[#faf8f3]">
               {project.year}
             </dd>
           </div>
-          <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900/50">
-            <dt className="font-mono text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-              Core Stack
-            </dt>
-            <dd className="mt-1 text-sm font-medium text-neutral-900 dark:text-neutral-100">
+          <div className="rounded-xl border border-white/10 bg-[#10121a]/90 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+            <dt className="font-mono text-xs text-[#d6c7a9]">Core Stack</dt>
+            <dd className="mt-1 font-mono text-sm font-medium tabular-nums text-[#faf8f3]">
               {project.techStack.length} technologies
             </dd>
           </div>
@@ -143,11 +136,11 @@ export default async function ProjectCaseStudyPage({
       {externalLinks.length > 0 ? (
         <section
           aria-labelledby="verified-external-links-heading"
-          className="rounded-2xl border border-neutral-200 bg-white/80 p-6 dark:border-neutral-800 dark:bg-neutral-950/80"
+          className="rounded-2xl border border-white/10 bg-[#10121a]/90 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
         >
           <h2
             id="verified-external-links-heading"
-            className="font-mono text-xs uppercase tracking-widest text-neutral-500 dark:text-neutral-400"
+            className="text-base font-semibold tracking-tight text-[#faf8f3]"
           >
             Verified External Links
           </h2>
@@ -158,7 +151,7 @@ export default async function ProjectCaseStudyPage({
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 bg-neutral-50 px-4 py-2 text-sm font-medium text-neutral-900 transition-colors hover:border-neutral-400 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-neutral-600 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-[#d6c7a9]/35 bg-[#161923] px-4 py-2 text-sm font-medium text-[#f3ead8] transition-colors hover:border-[#e6d7b9] hover:bg-[#1e2230] hover:text-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9]"
                 >
                   <span>{link.label}</span>
                   <span aria-hidden="true">&#8599;</span>
@@ -169,13 +162,13 @@ export default async function ProjectCaseStudyPage({
         </section>
       ) : null}
 
-      <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-neutral-200 pt-6 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
+      <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-zinc-300">
         <p>
           {data.profile.name} &middot; {data.profile.role}
         </p>
         <Link
           href="/"
-          className="font-medium text-neutral-900 underline-offset-4 hover:underline dark:text-neutral-100"
+          className="whitespace-nowrap font-medium text-[#f3ead8] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9]"
         >
           Return to all projects
         </Link>

@@ -2,21 +2,28 @@
   "id": "moon-polyglot",
   "slug": "polyglot",
   "title": "Polyglot",
-  "tagline": "TODO_REPLACE_WITH_REAL_COPY: Multi-language learning and translation workflow platform.",
+  "tagline": "Multi-language English and Chinese learning microservices platform with React 19, Fastify 5, and dual PGlite/PostgreSQL 18 storage.",
   "role": "Fullstack Engineer",
   "year": 2026,
   "techStack": [
     "TypeScript",
-    "Next.js",
-    "PostgreSQL",
+    "React 19",
+    "Vite 8",
+    "Three.js",
+    "Fastify 5",
+    "Node.js 24",
+    "PostgreSQL 18",
+    "PGlite",
     "Docker"
   ],
-  "architectureSummary": "TODO_REPLACE_WITH_REAL_COPY: Modular web application separating API domain services, persistent PostgreSQL storage, and typed frontend views.",
-  "hardestChallenge": "TODO_REPLACE_WITH_REAL_COPY: Keeping cross-locale state consistent under concurrent user edits while preserving sub-second page responsiveness.",
+  "architectureSummary": "Monorepo microservices architecture pairing a React 19 + Vite 8 + Three.js PWA frontend with five independent Fastify 5 HTTP services (gateway, identity, learning, community, tutor) enforcing database-per-service isolation across four domain databases on PostgreSQL 18 or local PGlite, plus opaque HttpOnly sessions, 60-second HMAC internal assertions, and FSRS-5 spaced repetition.",
+  "hardestChallenge": "Enforcing strict database-per-service consistency and server-authoritative grading without cross-database joins: combining two-tier idempotency (HTTP Idempotency-Key and domain command/receipt tables), advisory-locked single-active-attempt and matchmaking state transitions, constant-time session revocation checks, and graceful fallback when optional local/cloud AI or speech providers are disabled.",
   "metrics": [
-    "TODO_REPLACE_WITH_REAL_COPY: Placeholder latency and adoption metrics."
+    "5 independent Fastify 5 backend services (gateway, identity, learning, community, tutor) across 4 domain-isolated databases",
+    "116 domain tables and 13 runtime tables managed via SHA-256 checksummed, advisory-locked SQL migrations",
+    "Zero-Docker local onboarding via PGlite plus multi-stage non-root Docker Compose stack with PostgreSQL 18"
   ],
   "links": {
-    "repo": "https://github.com/TODO_REPLACE_WITH_REAL_COPY/polyglot"
+    "repo": "https://github.com/tranduc2601/Polyglot"
   }
 }

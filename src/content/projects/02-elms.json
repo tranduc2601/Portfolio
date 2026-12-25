@@ -2,21 +2,25 @@
   "id": "moon-elms",
   "slug": "elms",
   "title": "ELMS",
-  "tagline": "TODO_REPLACE_WITH_REAL_COPY: Enterprise Learning Management System for course delivery and assessment.",
+  "tagline": "Enterprise B2C Learning Management System built on Next.js 16 Clean Architecture and Spring Boot 4 / Java 25 microservices.",
   "role": "Fullstack Engineer",
   "year": 2026,
   "techStack": [
     "TypeScript",
-    "React",
-    "Java",
-    "PostgreSQL"
+    "Next.js 16",
+    "React 19",
+    "Java 25",
+    "Spring Boot 4",
+    "PostgreSQL 16",
+    "Tailwind CSS",
+    "Docker"
   ],
-  "architectureSummary": "TODO_REPLACE_WITH_REAL_COPY: B2C web frontend paired with a relational backend service managing courses, learner progress, and role-based access.",
-  "hardestChallenge": "TODO_REPLACE_WITH_REAL_COPY: Coordinating multi-step enrollment and progress invariants cleanly across frontend and backend boundaries.",
+  "architectureSummary": "B2C web platform combining a Next.js 16 + React 19 frontend organized in feature-sliced Clean Architecture (domain, application, infrastructure, factories, presentation) with a Gradle multi-module Spring Boot 4 / Java 25 backend (api-gateway, identity, catalog, learning, assessment, commerce, notification) backed by PostgreSQL 16 and transactional outbox event delivery.",
+  "hardestChallenge": "Coordinating multi-course checkout and automatic enrollment across service boundaries: enforcing order invariants (1 to 20 unique courses per order with immutable course snapshots), publishing per-course OrderPaidEvent outbox records polled via PostgreSQL FOR UPDATE SKIP LOCKED into learning-service, and streaming live VietQR payment state updates to the frontend via Server-Sent Events.",
   "metrics": [
-    "TODO_REPLACE_WITH_REAL_COPY: Placeholder active learner and completion metrics."
+    "7 Spring Boot 4 / Java 25 domain and gateway modules sharing common-library with strict -Xlint:all -Werror compilation",
+    "Multi-course commerce orders supporting 1 to 20 deduplicated course snapshots with transactional outbox polling (FOR UPDATE SKIP LOCKED)",
+    "Strict DDL vs. seed migration separation with automated frontend (ESLint, TypeScript, Vitest, Next build) and Gradle JUnit verification gates"
   ],
-  "links": {
-    "repo": "https://github.com/TODO_REPLACE_WITH_REAL_COPY/elms"
-  }
+  "links": {}
 }

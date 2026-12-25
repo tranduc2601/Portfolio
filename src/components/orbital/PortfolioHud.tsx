@@ -27,6 +27,12 @@ function formatMailtoHref(email: string): string {
   return email.startsWith("mailto:") ? email : `mailto:${email}`;
 }
 
+const HUD_NAV_ACTION_CLASS =
+  "whitespace-nowrap rounded-lg border border-white/12 bg-[#141720]/90 px-2.5 py-1 text-[11px] font-medium text-zinc-100 transition-colors hover:border-[#d6c7a9]/55 hover:bg-[#1b1f2b] hover:text-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9] sm:px-3 sm:py-1.5 sm:text-xs";
+
+const HUD_STEP_BUTTON_CLASS =
+  "whitespace-nowrap rounded-lg border border-white/15 bg-[#141720] px-2.5 py-1.5 font-mono text-xs text-zinc-100 transition-colors hover:border-[#d6c7a9]/60 hover:bg-[#1c202c] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9]";
+
 export function PortfolioHud({
   profile,
   projects,
@@ -67,28 +73,31 @@ export function PortfolioHud({
   };
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between p-3 sm:p-6">
-      <header className="pointer-events-auto mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 rounded-2xl border border-zinc-800/90 bg-zinc-950/85 px-3 py-2 text-zinc-100 shadow-lg backdrop-blur-md sm:gap-3 sm:px-4 sm:py-3">
-        <div className="flex min-w-0 items-center gap-3">
+    <div className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pr-[calc(0.75rem+env(safe-area-inset-right,0px))] pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pl-[calc(0.75rem+env(safe-area-inset-left,0px))] sm:pt-[calc(1.5rem+env(safe-area-inset-top,0px))] sm:pr-[calc(1.5rem+env(safe-area-inset-right,0px))] sm:pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:pl-[calc(1.5rem+env(safe-area-inset-left,0px))]">
+      <header className="obsidian-glass pointer-events-auto mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/12 bg-[#0c0e14]/88 px-3 py-2 text-[#f4f3ef] shadow-[0_12px_36px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md sm:gap-3 sm:px-4 sm:py-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <div className="min-w-0">
-            <p className="truncate text-xs font-semibold tracking-tight text-zinc-50 sm:text-sm">
+            <h1 className="truncate text-xs font-semibold tracking-tight text-[#f7f5f0] sm:text-sm">
               {profile.name}
-            </p>
-            <span className="inline-flex items-center rounded-md border border-zinc-800 bg-zinc-900/90 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-300 sm:text-[11px]">
+            </h1>
+            <p className="truncate font-mono text-[10px] tracking-wide text-[#d6c7a9] sm:text-[11px]">
               {profile.role}
-            </span>
+            </p>
           </div>
         </div>
 
         <div
           aria-live="polite"
           aria-atomic="true"
-          className="flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-2.5 py-0.5 font-mono text-[11px] tracking-widest text-zinc-200 sm:px-3 sm:py-1 sm:text-xs"
+          className="flex shrink-0 items-center gap-2 rounded-full border border-[#d6c7a9]/25 bg-[#12151f]/90 px-2.5 py-0.5 font-mono text-[11px] tabular-nums tracking-widest text-[#f0e4cc] sm:px-3 sm:py-1 sm:text-xs"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+          <span
+            className="h-1.5 w-1.5 rounded-full bg-[#d6c7a9]"
+            aria-hidden="true"
+          />
           <span>{stationCounter}</span>
           {reducedMotion ? (
-            <span className="text-[10px] uppercase tracking-normal text-zinc-400">
+            <span className="text-[10px] uppercase tracking-normal text-zinc-300">
               Static
             </span>
           ) : null}
@@ -102,10 +111,10 @@ export function PortfolioHud({
             type="button"
             aria-pressed={fastViewOpen}
             onClick={onToggleFastView}
-            className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100 sm:px-3 sm:py-1.5 sm:text-xs ${
+            className={`whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9] sm:px-3 sm:py-1.5 sm:text-xs ${
               fastViewOpen
-                ? "border-zinc-100 bg-zinc-100 text-zinc-950"
-                : "border-zinc-700 bg-zinc-900 text-zinc-100 hover:border-zinc-500 hover:bg-zinc-800"
+                ? "border-[#e6d7b9] bg-[#f3ead8] text-[#090a0d]"
+                : "border-[#d6c7a9]/40 bg-[#171a24] text-[#f3ead8] hover:border-[#e6d7b9] hover:bg-[#1f2330]"
             }`}
           >
             Fast View
@@ -116,17 +125,14 @@ export function PortfolioHud({
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100 sm:px-3 sm:py-1.5 sm:text-xs"
+              className={HUD_NAV_ACTION_CLASS}
             >
               GitHub
             </a>
           ) : null}
 
           {emailHref ? (
-            <a
-              href={emailHref}
-              className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100 sm:px-3 sm:py-1.5 sm:text-xs"
-            >
+            <a href={emailHref} className={HUD_NAV_ACTION_CLASS}>
               Email
             </a>
           ) : fallbackContactUrl ? (
@@ -134,7 +140,7 @@ export function PortfolioHud({
               href={fallbackContactUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100 sm:px-3 sm:py-1.5 sm:text-xs"
+              className={HUD_NAV_ACTION_CLASS}
             >
               Contact
             </a>
@@ -142,7 +148,7 @@ export function PortfolioHud({
 
           <Link
             href="/llms.txt"
-            className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-[11px] text-zinc-300 transition-colors hover:border-zinc-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100 sm:px-3 sm:py-1.5 sm:text-xs"
+            className={`${HUD_NAV_ACTION_CLASS} font-mono text-zinc-200`}
           >
             LLMs.txt
           </Link>
@@ -151,21 +157,21 @@ export function PortfolioHud({
 
       <section
         aria-label="Focused project inspector"
-        className="pointer-events-auto mx-auto w-full max-w-4xl rounded-2xl border border-zinc-800/90 bg-zinc-950/85 p-3 text-zinc-100 shadow-2xl backdrop-blur-md sm:p-5"
+        className="obsidian-glass pointer-events-auto mx-auto w-full max-w-4xl rounded-2xl border border-white/12 bg-[#0c0e14]/90 p-3 text-[#f4f3ef] shadow-[0_18px_48px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md sm:p-5"
       >
         {activeProject ? (
           <div className="flex flex-col gap-2.5 sm:gap-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-semibold tracking-tight text-white sm:text-xl">
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                  <h2 className="text-base font-semibold tracking-tight text-[#faf8f3] sm:text-xl">
                     {activeProject.title}
                   </h2>
-                  <span className="font-mono text-[11px] text-zinc-300 sm:text-xs sm:text-zinc-400">
+                  <span className="font-mono text-[11px] tabular-nums text-[#d6c7a9] sm:text-xs">
                     {activeProject.role} · {activeProject.year}
                   </span>
                 </div>
-                <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-zinc-300 sm:mt-1 sm:line-clamp-none sm:text-sm">
+                <p className="mt-1 line-clamp-2 max-w-[65ch] text-xs leading-relaxed text-zinc-200 sm:mt-1.5 sm:line-clamp-none sm:text-sm">
                   {activeProject.tagline}
                 </p>
               </div>
@@ -173,18 +179,18 @@ export function PortfolioHud({
               <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
                 <Link
                   href={`/projects/${activeProject.slug}`}
-                  className="inline-flex items-center rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100 sm:px-3.5 sm:py-2"
+                  className="inline-flex items-center whitespace-nowrap rounded-lg bg-[#f3ead8] px-3 py-1.5 text-xs font-semibold text-[#090a0d] transition-colors hover:bg-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9] sm:px-4 sm:py-2"
                 >
                   Explore Case Study
                 </Link>
 
-                <div className="flex items-center gap-1 sm:hidden">
+                <div className="flex items-center gap-1.5 sm:hidden">
                   <button
                     type="button"
                     disabled={!canStep}
                     aria-label="Previous project station"
                     onClick={() => handleStep(-1)}
-                    className="rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 font-mono text-xs text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
+                    className={HUD_STEP_BUTTON_CLASS}
                   >
                     Prev
                   </button>
@@ -193,7 +199,7 @@ export function PortfolioHud({
                     disabled={!canStep}
                     aria-label="Next project station"
                     onClick={() => handleStep(1)}
-                    className="rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 font-mono text-xs text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
+                    className={HUD_STEP_BUTTON_CLASS}
                   >
                     Next
                   </button>
@@ -201,7 +207,7 @@ export function PortfolioHud({
               </div>
             </div>
 
-            <div className="hidden flex-wrap items-center justify-between gap-3 border-t border-zinc-800/80 pt-3 sm:flex">
+            <div className="hidden flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3.5 sm:flex">
               <ul
                 aria-label={`${activeProject.title} top technologies`}
                 className="flex flex-wrap items-center gap-1.5"
@@ -211,13 +217,13 @@ export function PortfolioHud({
                   .map((tech) => (
                     <li
                       key={tech}
-                      className="rounded-md border border-zinc-800 bg-zinc-900/90 px-2 py-0.5 font-mono text-[11px] text-zinc-300"
+                      className="rounded-md border border-white/10 bg-[#141720] px-2.5 py-0.5 font-mono text-[11px] text-zinc-200"
                     >
                       {tech}
                     </li>
                   ))}
                 {activeProject.techStack.length > MAX_VISIBLE_TECH_BADGES ? (
-                  <li className="rounded-md border border-zinc-800 bg-zinc-900/60 px-2 py-0.5 font-mono text-[11px] text-zinc-300">
+                  <li className="rounded-md border border-white/10 bg-[#141720]/70 px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#d6c7a9]">
                     +{activeProject.techStack.length - MAX_VISIBLE_TECH_BADGES}
                   </li>
                 ) : null}
@@ -237,10 +243,10 @@ export function PortfolioHud({
                         type="button"
                         aria-current={isActive ? "step" : undefined}
                         onClick={() => onSelectProject(index)}
-                        className={`rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100 ${
+                        className={`whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[11px] transition-colors active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9] ${
                           isActive
-                            ? "border-zinc-200 bg-zinc-100 text-zinc-950"
-                            : "border-zinc-700 bg-zinc-900/90 text-zinc-300 hover:border-zinc-500 hover:text-white"
+                            ? "border-[#e6d7b9] bg-[#f3ead8] font-semibold text-[#090a0d]"
+                            : "border-white/12 bg-[#141720] text-zinc-200 hover:border-[#d6c7a9]/55 hover:text-white"
                         }`}
                       >
                         {project.title}
@@ -249,13 +255,13 @@ export function PortfolioHud({
                   })}
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     disabled={!canStep}
                     aria-label="Previous project station"
                     onClick={() => handleStep(-1)}
-                    className="rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 font-mono text-xs text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
+                    className={`${HUD_STEP_BUTTON_CLASS} py-1`}
                   >
                     Prev
                   </button>
@@ -264,7 +270,7 @@ export function PortfolioHud({
                     disabled={!canStep}
                     aria-label="Next project station"
                     onClick={() => handleStep(1)}
-                    className="rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 font-mono text-xs text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
+                    className={`${HUD_STEP_BUTTON_CLASS} py-1`}
                   >
                     Next
                   </button>
@@ -273,7 +279,7 @@ export function PortfolioHud({
             </div>
           </div>
         ) : (
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-zinc-300">
             No project stations available.
           </p>
         )}

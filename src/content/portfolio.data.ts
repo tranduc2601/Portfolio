@@ -3,30 +3,33 @@ import { loadRegisteredProjects } from "./projects";
 
 /**
  * Single Source of Truth (SSOT) for portfolio profile and orbiting project moons.
- * Entries tagged with TODO_REPLACE_WITH_REAL_COPY are Phase 1 placeholders
- * ready for Product Owner copy replacement without changing schema or routes.
+ * Hydrated from verified local identity and repository metadata; optional links
+ * not verified locally (LinkedIn, custom website) are omitted intentionally.
  */
 export const portfolioData: PortfolioData = {
   profile: {
-    name: "TODO_REPLACE_WITH_REAL_COPY: Engineer Name",
+    name: "Tran Minh Duc",
     role: "Fullstack Software Engineer",
     headline:
-      "TODO_REPLACE_WITH_REAL_COPY: Building reliable distributed web applications and interactive systems.",
+      "Fullstack engineer building TypeScript/Next.js frontends, multi-service Node.js and Spring Boot backends, and PostgreSQL data platforms.",
     summary:
-      "TODO_REPLACE_WITH_REAL_COPY: Fullstack engineer focused on TypeScript, modern React/Next.js frontends, resilient backend APIs, and verifiable software delivery.",
-    location: "TODO_REPLACE_WITH_REAL_COPY: Vietnam (UTC+7)",
+      "Fullstack software engineer working across Next.js 16, React 19, TypeScript, Fastify microservices, Java 25 / Spring Boot 4 services, and PostgreSQL. Focused on strict domain contracts, security hardening, deterministic testing, and verifiable delivery across web and 3D interfaces.",
+    location: "Vietnam (UTC+7)",
     coreSkills: [
       "TypeScript",
       "Next.js",
       "React",
       "Node.js",
+      "Fastify",
+      "Java",
+      "Spring Boot",
       "PostgreSQL",
+      "Docker",
       "System Design",
     ],
     links: {
-      github: "https://github.com/TODO_REPLACE_WITH_REAL_COPY",
-      linkedin: "https://linkedin.com/in/TODO_REPLACE_WITH_REAL_COPY",
-      website: "https://example.com",
+      github: "https://github.com/tranduc2601",
+      email: "mailto:2601minhduc@gmail.com",
     },
   },
   projects: loadRegisteredProjects(),

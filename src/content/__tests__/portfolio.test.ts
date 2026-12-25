@@ -296,4 +296,12 @@ describe("renderLlmsTxt", () => {
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
     expect(text).toBe(renderLlmsTxt(portfolioData));
   });
+
+  it("contains zero TODO_REPLACE_WITH_REAL_COPY placeholders in serialized portfolioData and renderLlmsTxt output", () => {
+    const serializedData = JSON.stringify(portfolioData);
+    const llmsOutput = renderLlmsTxt(portfolioData);
+
+    expect(serializedData).not.toContain("TODO_REPLACE_WITH_REAL_COPY");
+    expect(llmsOutput).not.toContain("TODO_REPLACE_WITH_REAL_COPY");
+  });
 });

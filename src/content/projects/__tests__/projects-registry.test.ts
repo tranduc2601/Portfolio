@@ -28,9 +28,20 @@ describe("projects registry", () => {
     ]);
 
     for (const project of projects) {
-      expect(project.tagline).toContain("TODO_REPLACE_WITH_REAL_COPY");
-      expect(project.links.repo).toMatch(/^https:\/\//);
+      expect(project.tagline.trim().length).toBeGreaterThan(0);
+      expect(project.tagline).not.toContain("TODO_REPLACE_WITH_REAL_COPY");
+      if (project.links.repo !== undefined) {
+        expect(project.links.repo).toMatch(/^https:\/\//);
+      }
     }
+
+    const projectsBySlug = new Map(
+      projects.map((project) => [project.slug, project])
+    );
+    expect(projectsBySlug.get("polyglot")?.links.repo).toMatch(/^https:\/\//);
+    expect(projectsBySlug.get("portfolio-core")?.links.repo).toMatch(
+      /^https:\/\//
+    );
   });
 
   it("omits manual orbit coordinates in JSON files and fills valid auto-orbit values", () => {

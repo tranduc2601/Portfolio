@@ -150,9 +150,16 @@ describe("buildPortfolioJsonLd", () => {
     expect(person?.description).toBe(portfolioData.profile.summary);
     expect(person?.url).toBe("https://engineer.example.dev/");
     expect(person?.knowsAbout).toEqual(portfolioData.profile.coreSkills);
-    expect(person?.sameAs).toContain(portfolioData.profile.links.github);
-    expect(person?.sameAs).toContain(portfolioData.profile.links.linkedin);
-    expect(person?.sameAs).toContain(portfolioData.profile.links.website);
+    const expectedSameAs = [
+      portfolioData.profile.links.github,
+      portfolioData.profile.links.linkedin,
+      portfolioData.profile.links.website,
+    ].filter(
+      (link): link is string =>
+        typeof link === "string" && /^https:\/\//.test(link)
+    );
+    expect(expectedSameAs.length).toBeGreaterThan(0);
+    expect(person?.sameAs).toEqual(expectedSameAs);
 
     const softwareNodes = graph["@graph"].filter(
       (node) => node["@type"] === "SoftwareSourceCode"
@@ -177,6 +184,32 @@ describe("buildPortfolioJsonLd", () => {
       expect(node?.datePublished).toBe(String(project.year));
       expect(node?.codeRepository).toBe(project.links.repo);
     }
+  });
+
+  it("includes optional linkedin and website URLs in Person.sameAs when populated", () => {
+    const fixtureData = clonePortfolioData({
+      profile: {
+        ...portfolioData.profile,
+        links: {
+          ...portfolioData.profile.links,
+          linkedin: "https://linkedin.com/in/tran-minh-duc",
+          website: "https://tranminhduc.dev",
+        },
+      },
+    });
+
+    const graph = buildPortfolioJsonLd(
+      fixtureData,
+      "https://engineer.example.dev"
+    );
+    const person = graph["@graph"].find((node) => node["@type"] === "Person");
+
+    expect(person).toBeDefined();
+    expect(person?.sameAs).toEqual([
+      fixtureData.profile.links.github,
+      "https://linkedin.com/in/tran-minh-duc",
+      "https://tranminhduc.dev",
+    ]);
   });
 
   it("rejects invalid portfolio SSOT data via assertValidPortfolioData", () => {
@@ -357,5 +390,41 @@ describe("layout metadataBase", () => {
       defaultLayout.metadata.metadataBase,
       DEFAULT_SITE_URL
     );
+  });
+
+  it("defines openGraph and twitter card metadata aligned with portfolioData SSOT", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://portfolio.dev");
+    vi.resetModules();
+    const { metadata } = await import("@/app/layout");
+
+    const expectedTitle = `${portfolioData.profile.name} — ${portfolioData.profile.role}`;
+    const openGraph = metadata.openGraph as
+      | {
+          readonly type?: string;
+          readonly url?: string;
+          readonly siteName?: string;
+          readonly title?: string;
+          readonly description?: string;
+        }
+      | undefined;
+    const twitter = metadata.twitter as
+      | {
+          readonly card?: string;
+          readonly title?: string;
+          readonly description?: string;
+        }
+      | undefined;
+
+    expect(openGraph).toBeDefined();
+    expect(openGraph?.type).toBe("website");
+    expect(openGraph?.url).toBe("/");
+    expect(openGraph?.siteName).toBe(portfolioData.profile.name);
+    expect(openGraph?.title).toBe(expectedTitle);
+    expect(openGraph?.description).toBe(portfolioData.profile.headline);
+
+    expect(twitter).toBeDefined();
+    expect(twitter?.card).toBe("summary_large_image");
+    expect(twitter?.title).toBe(expectedTitle);
+    expect(twitter?.description).toBe(portfolioData.profile.headline);
   });
 });

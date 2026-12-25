@@ -21,15 +21,30 @@ function formatMailtoHref(email: string): string {
   return email.startsWith("mailto:") ? email : `mailto:${email}`;
 }
 
+const PROFILE_LINK_CLASS =
+  "whitespace-nowrap rounded-lg border border-white/12 bg-[#141720] px-3 py-1.5 font-medium text-zinc-100 transition-colors hover:border-[#d6c7a9]/60 hover:bg-[#1b1f2b] hover:text-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9]";
+
+const SECONDARY_CARD_LINK_CLASS =
+  "whitespace-nowrap rounded-lg border border-white/14 bg-[#141720] px-3 py-1.5 text-zinc-100 transition-colors hover:border-[#d6c7a9]/60 hover:bg-[#1b1f2b] hover:text-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9]";
+
 export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
   const headingId = useId();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) {
       return;
     }
 
+    const previousActiveElement =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus();
@@ -37,7 +52,7 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
       }
     };
 
@@ -45,8 +60,11 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      if (previousActiveElement && previousActiveElement.isConnected) {
+        previousActiveElement.focus();
+      }
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) {
     return null;
@@ -66,27 +84,24 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby={headingId}
-      className="fixed inset-0 z-50 overflow-y-auto bg-zinc-950/95 px-4 py-6 text-zinc-100 backdrop-blur-md sm:px-6 sm:py-10"
+      className="obsidian-glass fixed inset-0 z-50 overflow-y-auto overflow-x-clip bg-[#07080b]/96 px-4 py-6 text-[#f4f3ef] backdrop-blur-md sm:px-6 sm:py-10"
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-800 pb-6">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-6">
           <div className="min-w-0 flex-1">
-            <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">
-              Fast View · Instant Scannable Portfolio
-            </p>
-            <h1
+            <h2
               id={headingId}
-              className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl"
+              className="text-balance text-2xl font-semibold tracking-tight text-[#faf8f3] sm:text-4xl"
             >
               {profile.name}
-            </h1>
-            <p className="mt-1 font-mono text-xs text-zinc-300">
+            </h2>
+            <p className="mt-1.5 font-mono text-xs text-[#d6c7a9] sm:text-sm">
               {profile.role} · {profile.location}
             </p>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-zinc-200">
+            <p className="mt-3 max-w-[65ch] text-sm leading-relaxed text-zinc-100 sm:text-base">
               {profile.headline}
             </p>
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-400">
+            <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-zinc-300">
               {profile.summary}
             </p>
           </div>
@@ -95,18 +110,21 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 font-mono text-xs font-medium text-zinc-100 transition-colors hover:border-zinc-500 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
+            className="shrink-0 whitespace-nowrap rounded-lg border border-[#d6c7a9]/40 bg-[#141720] px-3.5 py-2 font-mono text-xs font-medium text-[#f3ead8] transition-colors hover:border-[#e6d7b9] hover:bg-[#1c202c] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9]"
           >
             Close (Esc)
           </button>
         </div>
 
-        <section aria-label="Core skills and links" className="flex flex-col gap-4">
+        <section
+          aria-label="Core skills and links"
+          className="flex flex-col gap-4"
+        >
           <ul className="flex flex-wrap gap-2">
             {profile.coreSkills.map((skill) => (
               <li
                 key={skill}
-                className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 font-mono text-xs text-zinc-200"
+                className="rounded-md border border-white/10 bg-[#12151f] px-2.5 py-1 font-mono text-xs text-zinc-200"
               >
                 {skill}
               </li>
@@ -115,7 +133,7 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
 
           <nav
             aria-label="Verified profile links"
-            className="flex flex-wrap items-center gap-3 text-xs"
+            className="flex flex-wrap items-center gap-2.5 text-xs"
           >
             {externalProfileLinks.map((link) => (
               <a
@@ -123,7 +141,7 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md border border-zinc-800 bg-zinc-900/80 px-3 py-1.5 font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
+                className={PROFILE_LINK_CLASS}
               >
                 {link.label}
               </a>
@@ -131,29 +149,29 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
             {profile.links.email ? (
               <a
                 href={formatMailtoHref(profile.links.email)}
-                className="rounded-md border border-zinc-800 bg-zinc-900/80 px-3 py-1.5 font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
+                className={PROFILE_LINK_CLASS}
               >
                 Email
               </a>
             ) : null}
-            <Link
-              href="/llms.txt"
-              className="rounded-md border border-zinc-800 bg-zinc-900/80 px-3 py-1.5 font-mono text-zinc-300 transition-colors hover:border-zinc-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
-            >
+            <Link href="/llms.txt" className={`${PROFILE_LINK_CLASS} font-mono`}>
               /llms.txt
             </Link>
           </nav>
         </section>
 
-        <section aria-labelledby={`${headingId}-projects`} className="flex flex-col gap-4">
-          <h2
+        <section
+          aria-labelledby={`${headingId}-projects`}
+          className="flex flex-col gap-4"
+        >
+          <h3
             id={`${headingId}-projects`}
-            className="font-mono text-xs uppercase tracking-widest text-zinc-400"
+            className="text-lg font-semibold tracking-tight text-[#faf8f3]"
           >
-            Projects ({projects.length})
-          </h2>
+            Selected Systems ({projects.length})
+          </h3>
 
-          <ul className="grid gap-4 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {projects.map((project) => {
               const repoUrl = isSafeHttpUrl(project.links.repo)
                 ? project.links.repo
@@ -170,44 +188,50 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
               return (
                 <li
                   key={project.id}
-                  className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5"
+                  className="flex min-w-0 flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-[#10121a]/92 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-[#d6c7a9]/35"
                 >
-                  <article className="flex flex-col gap-3">
+                  <article className="flex min-w-0 flex-col gap-3">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="text-lg font-semibold text-white">
+                      <h4 className="text-lg font-semibold tracking-tight text-[#faf8f3]">
                         <Link
                           href={`/projects/${project.slug}`}
-                          className="underline decoration-zinc-600 underline-offset-4 hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
+                          className="underline decoration-[#d6c7a9]/45 underline-offset-4 transition-colors hover:decoration-[#f3ead8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9]"
                         >
                           {project.title}
                         </Link>
-                      </h3>
-                      <span className="font-mono text-xs text-zinc-400">
+                      </h4>
+                      <span className="font-mono text-xs tabular-nums text-[#d6c7a9]">
                         {project.role} · {project.year}
                       </span>
                     </div>
 
-                    <p className="text-sm text-zinc-200">{project.tagline}</p>
+                    <p className="text-sm leading-relaxed text-zinc-100">
+                      {project.tagline}
+                    </p>
 
-                    <p className="text-xs leading-relaxed text-zinc-400">
-                      <strong className="text-zinc-200">Architecture:</strong>{" "}
+                    <p className="break-words text-xs leading-relaxed text-zinc-300">
+                      <strong className="font-semibold text-[#f3ead8]">
+                        Architecture:
+                      </strong>{" "}
                       {project.architectureSummary}
                     </p>
 
-                    <p className="text-xs leading-relaxed text-zinc-400">
-                      <strong className="text-zinc-200">Hardest Challenge:</strong>{" "}
+                    <p className="break-words text-xs leading-relaxed text-zinc-300">
+                      <strong className="font-semibold text-[#f3ead8]">
+                        Hardest Challenge:
+                      </strong>{" "}
                       {project.hardestChallenge}
                     </p>
 
                     {project.metrics.length > 0 ? (
-                      <ul className="space-y-1 text-xs text-zinc-300">
+                      <ul className="space-y-1.5 text-xs leading-relaxed text-zinc-200">
                         {project.metrics.map((metric) => (
                           <li key={metric} className="flex items-start gap-2">
                             <span
                               aria-hidden="true"
-                              className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-zinc-400"
+                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d6c7a9]"
                             />
-                            <span>{metric}</span>
+                            <span className="break-words">{metric}</span>
                           </li>
                         ))}
                       </ul>
@@ -220,7 +244,7 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
                       {project.techStack.map((tech) => (
                         <li
                           key={tech}
-                          className="rounded border border-zinc-800 bg-zinc-950 px-2 py-0.5 font-mono text-[11px] text-zinc-300"
+                          className="rounded border border-white/10 bg-[#090b10] px-2 py-0.5 font-mono text-[11px] text-zinc-200"
                         >
                           {tech}
                         </li>
@@ -228,10 +252,10 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
                     </ul>
                   </article>
 
-                  <div className="flex flex-wrap items-center gap-2 border-t border-zinc-800/80 pt-3 text-xs">
+                  <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3.5 text-xs">
                     <Link
                       href={`/projects/${project.slug}`}
-                      className="rounded-lg bg-zinc-100 px-3 py-1.5 font-semibold text-zinc-950 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
+                      className="whitespace-nowrap rounded-lg bg-[#f3ead8] px-3.5 py-1.5 font-semibold text-[#090a0d] transition-colors hover:bg-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9]"
                     >
                       Explore Case Study
                     </Link>
@@ -240,7 +264,7 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
                         href={repoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-lg border border-zinc-700 px-3 py-1.5 text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
+                        className={SECONDARY_CARD_LINK_CLASS}
                       >
                         Source Repo
                       </a>
@@ -250,7 +274,7 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
                         href={liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-lg border border-zinc-700 px-3 py-1.5 text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
+                        className={SECONDARY_CARD_LINK_CLASS}
                       >
                         Live Demo
                       </a>
@@ -260,7 +284,7 @@ export function FastViewOverlay({ open, data, onClose }: FastViewOverlayProps) {
                         href={externalCaseStudyUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-lg border border-zinc-700 px-3 py-1.5 text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
+                        className={SECONDARY_CARD_LINK_CLASS}
                       >
                         External Writeup
                       </a>

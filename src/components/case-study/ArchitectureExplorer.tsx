@@ -96,21 +96,16 @@ export function ArchitectureExplorer({ project }: ArchitectureExplorerProps) {
   return (
     <section
       aria-labelledby={`${baseId}-heading`}
-      className="rounded-2xl border border-neutral-200 bg-white/80 p-6 shadow-xs backdrop-blur-xs dark:border-neutral-800 dark:bg-neutral-950/80 sm:p-8"
+      className="rounded-2xl border border-white/10 bg-[#10121a]/92 p-5 shadow-[0_16px_44px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.05)] sm:p-8"
     >
-      <div className="flex flex-col gap-2 border-b border-neutral-200 pb-5 dark:border-neutral-800 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
-            Interactive Architecture Explorer
-          </p>
-          <h2
-            id={`${baseId}-heading`}
-            className="mt-1 text-xl font-semibold tracking-tight text-neutral-950 dark:text-neutral-50"
-          >
-            Engineering Breakdown
-          </h2>
-        </div>
-        <p className="font-mono text-xs text-neutral-500 dark:text-neutral-400">
+      <div className="flex flex-col gap-1.5 border-b border-white/10 pb-5 sm:flex-row sm:items-baseline sm:justify-between">
+        <h2
+          id={`${baseId}-heading`}
+          className="text-xl font-semibold tracking-tight text-[#faf8f3] sm:text-2xl"
+        >
+          Engineering Breakdown
+        </h2>
+        <p className="font-mono text-xs text-zinc-300">
           ArrowLeft / ArrowRight to switch tabs
         </p>
       </div>
@@ -140,10 +135,10 @@ export function ArchitectureExplorer({ project }: ArchitectureExplorerProps) {
               tabIndex={isSelected ? 0 : -1}
               onClick={() => setActiveTabId(tab.id)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
-              className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100 ${
+              className={`whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-medium transition-colors active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9] ${
                 isSelected
-                  ? "border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950"
-                  : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-300 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-neutral-700 dark:hover:bg-neutral-800"
+                  ? "border-[#e6d7b9] bg-[#f3ead8] font-semibold text-[#090a0d]"
+                  : "border-white/12 bg-[#161923] text-zinc-200 hover:border-[#d6c7a9]/55 hover:bg-[#1d212e] hover:text-white"
               }`}
             >
               {tab.label}
@@ -166,26 +161,26 @@ export function ArchitectureExplorer({ project }: ArchitectureExplorerProps) {
               aria-labelledby={tabId}
               tabIndex={0}
               hidden={!isSelected}
-              className="rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-800/80 dark:bg-neutral-900/50 dark:focus-visible:outline-neutral-100 sm:p-6"
+              className="rounded-xl border border-white/10 bg-[#0b0d13]/90 p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d7b9] sm:p-6"
             >
-              <h3 className="text-base font-semibold text-neutral-950 dark:text-neutral-50">
+              <h3 className="text-base font-semibold tracking-tight text-[#faf8f3] sm:text-lg">
                 {tab.heading}
               </h3>
 
-              <p className="mt-3 text-sm leading-7 text-neutral-700 dark:text-neutral-300 sm:text-base">
+              <p className="mt-3 max-w-[68ch] break-words text-sm leading-relaxed text-zinc-200 sm:text-base">
                 {tab.description}
               </p>
 
               {tab.techStack.length > 0 ? (
                 <div className="mt-6">
-                  <h4 className="font-mono text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                  <h4 className="font-mono text-xs font-medium tracking-wide text-[#d6c7a9]">
                     Tech Stack
                   </h4>
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {tab.techStack.map((tech) => (
                       <li
                         key={tech}
-                        className="rounded-md border border-neutral-300 bg-white px-3 py-1 font-mono text-xs font-medium text-neutral-800 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-200"
+                        className="rounded-md border border-white/12 bg-[#141720] px-3 py-1 font-mono text-xs font-medium text-zinc-100"
                       >
                         {tech}
                       </li>
@@ -196,20 +191,22 @@ export function ArchitectureExplorer({ project }: ArchitectureExplorerProps) {
 
               {tab.metrics.length > 0 ? (
                 <div className="mt-6">
-                  <h4 className="font-mono text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                    Measured Outcomes & Metrics
+                  <h4 className="font-mono text-xs font-medium tracking-wide text-[#d6c7a9]">
+                    Verified Architecture & Engineering Outcomes
                   </h4>
                   <ul className="mt-3 space-y-2.5">
                     {tab.metrics.map((metric) => (
                       <li
                         key={metric}
-                        className="flex items-start gap-3 text-sm leading-6 text-neutral-700 dark:text-neutral-300"
+                        className="flex items-start gap-3 text-sm leading-relaxed text-zinc-200"
                       >
                         <span
                           aria-hidden="true"
-                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-900 dark:bg-neutral-100"
+                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d6c7a9]"
                         />
-                        <span>{metric}</span>
+                        <span className="max-w-[68ch] break-words">
+                          {metric}
+                        </span>
                       </li>
                     ))}
                   </ul>

@@ -20,15 +20,15 @@ export default function HomePage() {
             <p className="font-mono text-xs uppercase tracking-wider text-zinc-400">
               {profile.role}
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight text-white">
+            <h2 className="text-2xl font-semibold tracking-tight text-white">
               {profile.name}
-            </h1>
+            </h2>
             <p className="text-sm text-zinc-200">{profile.headline}</p>
             <p className="text-sm text-zinc-400">{profile.summary}</p>
             <nav aria-label="Machine-readable endpoints" className="pt-1">
               <Link
                 href="/llms.txt"
-                className="font-mono text-xs text-zinc-200 underline underline-offset-4"
+                className="font-mono text-xs text-zinc-200 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
               >
                 /llms.txt
               </Link>
@@ -36,9 +36,9 @@ export default function HomePage() {
           </div>
 
           <section aria-labelledby="sr-projects-heading" className="flex flex-col gap-4">
-            <h2 id="sr-projects-heading" className="text-lg font-semibold text-white">
+            <h3 id="sr-projects-heading" className="text-lg font-semibold text-white">
               Projects ({projects.length})
-            </h2>
+            </h3>
             <ul className="flex flex-col gap-4">
               {projects.map((project) => (
                 <li
@@ -47,14 +47,14 @@ export default function HomePage() {
                 >
                   <article className="flex flex-col gap-1.5">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="text-base font-semibold text-white">
+                      <h4 className="text-base font-semibold text-white">
                         <Link
                           href={`/projects/${project.slug}`}
-                          className="underline underline-offset-4"
+                          className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
                         >
                           {project.title}
                         </Link>
-                      </h3>
+                      </h4>
                       <span className="font-mono text-xs text-zinc-400">
                         {project.role} · {project.year}
                       </span>
