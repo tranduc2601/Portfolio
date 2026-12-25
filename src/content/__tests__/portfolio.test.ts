@@ -154,6 +154,59 @@ describe("validatePortfolioData", () => {
     ).toBe(true);
   });
 
+  it("rejects malformed URLs across profile.links and project.links", () => {
+    const base = clonePortfolioData();
+    const malformedLinksData: PortfolioData = {
+      ...base,
+      profile: {
+        ...base.profile,
+        links: {
+          github: "not-a-valid-url",
+          linkedin: "://missing-scheme",
+          website: "   ",
+          email: "mailto:invalid-email-without-at",
+        },
+      },
+      projects: base.projects.map((project, index) =>
+        index === 0
+          ? {
+              ...project,
+              links: {
+                repo: "not a url at all",
+                live: "https://",
+                caseStudy: "   ",
+              },
+            }
+          : project
+      ),
+    };
+
+    const result = validatePortfolioData(malformedLinksData);
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => /profile\.links\.github/i.test(e))).toBe(
+      true
+    );
+    expect(result.errors.some((e) => /profile\.links\.linkedin/i.test(e))).toBe(
+      true
+    );
+    expect(result.errors.some((e) => /profile\.links\.website/i.test(e))).toBe(
+      true
+    );
+    expect(result.errors.some((e) => /profile\.links\.email/i.test(e))).toBe(
+      true
+    );
+    expect(result.errors.some((e) => /projects\[0\]\.links\.repo/i.test(e))).toBe(
+      true
+    );
+    expect(result.errors.some((e) => /projects\[0\]\.links\.live/i.test(e))).toBe(
+      true
+    );
+    expect(
+      result.errors.some((e) => /projects\[0\]\.links\.caseStudy/i.test(e))
+    ).toBe(true);
+  });
+
   it("accepts valid https URLs and mailto email links", () => {
     const base = clonePortfolioData();
     const validLinksData: PortfolioData = {
