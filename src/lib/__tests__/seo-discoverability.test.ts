@@ -1,0 +1,238 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import robots from "@/app/robots";
+import sitemap from "@/app/sitemap";
+import { portfolioData } from "@/content/portfolio.data";
+import type { PortfolioData } from "@/content/portfolio.types";
+import {
+  buildPortfolioJsonLd,
+  DEFAULT_SITE_URL,
+  resolveSiteUrl,
+  serializeJsonLdSafe,
+} from "@/lib/structured-data";
+
+function clonePortfolioData(overrides?: Partial<PortfolioData>): PortfolioData {
+  return {
+    profile: {
+      ...portfolioData.profile,
+      coreSkills: [...portfolioData.profile.coreSkills],
+      links: { ...portfolioData.profile.links },
+    },
+    projects: portfolioData.projects.map((project) => ({
+      ...project,
+      orbit: { ...project.orbit },
+      techStack: [...project.techStack],
+      metrics: [...project.metrics],
+      links: { ...project.links },
+    })),
+    ...overrides,
+  };
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe("resolveSiteUrl", () => {
+  it("normalizes valid https origins by stripping trailing slashes, paths, and whitespace", () => {
+    expect(resolveSiteUrl("https://portfolio.dev/")).toBe(
+      "https://portfolio.dev"
+    );
+    expect(resolveSiteUrl("  https://portfolio.dev///  ")).toBe(
+      "https://portfolio.dev"
+    );
+    expect(resolveSiteUrl("https://PORTFOLIO.DEV/projects?a=1#top")).toBe(
+      "https://portfolio.dev"
+    );
+    expect(resolveSiteUrl("https://portfolio.dev:8443/sub/")).toBe(
+      "https://portfolio.dev:8443"
+    );
+  });
+
+  it("normalizes http origins to a valid https origin", () => {
+    expect(resolveSiteUrl("http://portfolio.dev/")).toBe(
+      "https://portfolio.dev"
+    );
+  });
+
+  it("falls back cleanly to DEFAULT_SITE_URL when unset or invalid", () => {
+    expect(resolveSiteUrl(undefined)).toBe(DEFAULT_SITE_URL);
+    expect(resolveSiteUrl("")).toBe(DEFAULT_SITE_URL);
+    expect(resolveSiteUrl("   ")).toBe(DEFAULT_SITE_URL);
+    expect(resolveSiteUrl("not-a-valid-url")).toBe(DEFAULT_SITE_URL);
+    expect(resolveSiteUrl("://missing-scheme")).toBe(DEFAULT_SITE_URL);
+    expect(resolveSiteUrl("https://")).toBe(DEFAULT_SITE_URL);
+    expect(resolveSiteUrl("https://user:pass@portfolio.dev")).toBe(
+      DEFAULT_SITE_URL
+    );
+  });
+
+  it("rejects javascript: and non-http(s) protocols cleanly", () => {
+    expect(resolveSiteUrl("javascript:alert(1)")).toBe(DEFAULT_SITE_URL);
+    expect(resolveSiteUrl("JAVASCRIPT:alert(document.cookie)")).toBe(
+      DEFAULT_SITE_URL
+    );
+    expect(resolveSiteUrl("data:text/html,<script>alert(1)</script>")).toBe(
+      DEFAULT_SITE_URL
+    );
+    expect(resolveSiteUrl("ftp://files.example.com")).toBe(DEFAULT_SITE_URL);
+    expect(resolveSiteUrl("file:///etc/passwd")).toBe(DEFAULT_SITE_URL);
+    expect(resolveSiteUrl("mailto:dev@example.com")).toBe(DEFAULT_SITE_URL);
+  });
+});
+
+describe("buildPortfolioJsonLd", () => {
+  it("emits a valid Schema.org @graph with Person and SoftwareSourceCode for every project moon", () => {
+    const siteUrl = "https://engineer.example.dev/";
+    const graph = buildPortfolioJsonLd(portfolioData, siteUrl);
+
+    expect(graph["@context"]).toBe("https://schema.org");
+    expect(Array.isArray(graph["@graph"])).toBe(true);
+    expect(graph["@graph"]).toHaveLength(1 + portfolioData.projects.length);
+
+    const person = graph["@graph"].find((node) => node["@type"] === "Person");
+    expect(person).toBeDefined();
+    expect(person?.["@id"]).toBe("https://engineer.example.dev/#person");
+    expect(person?.name).toBe(portfolioData.profile.name);
+    expect(person?.jobTitle).toBe(portfolioData.profile.role);
+    expect(person?.description).toBe(portfolioData.profile.summary);
+    expect(person?.url).toBe("https://engineer.example.dev/");
+    expect(person?.knowsAbout).toEqual(portfolioData.profile.coreSkills);
+    expect(person?.sameAs).toContain(portfolioData.profile.links.github);
+    expect(person?.sameAs).toContain(portfolioData.profile.links.linkedin);
+    expect(person?.sameAs).toContain(portfolioData.profile.links.website);
+
+    const softwareNodes = graph["@graph"].filter(
+      (node) => node["@type"] === "SoftwareSourceCode"
+    );
+    expect(softwareNodes).toHaveLength(portfolioData.projects.length);
+
+    for (const project of portfolioData.projects) {
+      const node = softwareNodes.find((item) => item.identifier === project.id);
+      expect(node).toBeDefined();
+      expect(node?.["@id"]).toBe(
+        `https://engineer.example.dev/projects/${project.slug}#software`
+      );
+      expect(node?.name).toBe(project.title);
+      expect(node?.description).toBe(project.tagline);
+      expect(node?.url).toBe(
+        `https://engineer.example.dev/projects/${project.slug}`
+      );
+      expect(node?.author).toEqual({
+        "@id": "https://engineer.example.dev/#person",
+      });
+      expect(node?.programmingLanguage).toEqual(project.techStack);
+      expect(node?.datePublished).toBe(String(project.year));
+      expect(node?.codeRepository).toBe(project.links.repo);
+    }
+  });
+
+  it("rejects invalid portfolio SSOT data via assertValidPortfolioData", () => {
+    const invalidData = clonePortfolioData({ projects: [] });
+
+    expect(() =>
+      buildPortfolioJsonLd(invalidData, "https://engineer.example.dev")
+    ).toThrow(/Invalid portfolio SSOT data/i);
+  });
+});
+
+describe("serializeJsonLdSafe", () => {
+  it("escapes <, >, &, U+2028, and U+2029 so script-breakout payloads cannot escape a JSON-LD script tag", () => {
+    const xssPayload = {
+      "@context": "https://schema.org",
+      name: "</script><script>alert(1)</script>",
+      detail: "A & B \u2028 line-sep \u2029 para-sep",
+    };
+
+    const serialized = serializeJsonLdSafe(xssPayload);
+
+    expect(serialized).not.toContain("<");
+    expect(serialized).not.toContain(">");
+    expect(serialized).not.toContain("&");
+    expect(serialized).not.toContain("\u2028");
+    expect(serialized).not.toContain("\u2029");
+    expect(serialized.toLowerCase()).not.toContain("</script>");
+
+    expect(serialized).toContain(
+      "\\u003c/script\\u003e\\u003cscript\\u003ealert(1)\\u003c/script\\u003e"
+    );
+    expect(serialized).toContain("\\u0026");
+    expect(serialized).toContain("\\u2028");
+    expect(serialized).toContain("\\u2029");
+
+    expect(JSON.parse(serialized)).toEqual(xssPayload);
+  });
+
+  it("safely serializes a full portfolio JSON-LD graph containing hostile strings", () => {
+    const hostileData = clonePortfolioData({
+      profile: {
+        ...portfolioData.profile,
+        name: "Dev </script><script>alert(1)</script>",
+        summary: "R&D \u2028 engineer \u2029 summary",
+      },
+    });
+
+    const graph = buildPortfolioJsonLd(hostileData, "https://portfolio.dev");
+    const serialized = serializeJsonLdSafe(graph);
+
+    expect(serialized).not.toMatch(/[<>&\u2028\u2029]/);
+    expect(JSON.parse(serialized)).toEqual(graph);
+  });
+
+  it("throws when payload cannot be serialized to JSON", () => {
+    expect(() => serializeJsonLdSafe(undefined)).toThrow(TypeError);
+  });
+});
+
+describe("robots()", () => {
+  it("returns an allow-all rule and sitemap URL using DEFAULT_SITE_URL when env is unset", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+
+    const result = robots();
+
+    expect(result.rules).toEqual({
+      userAgent: "*",
+      allow: "/",
+    });
+    expect(result.sitemap).toBe(`${DEFAULT_SITE_URL}/sitemap.xml`);
+  });
+
+  it("uses normalized NEXT_PUBLIC_SITE_URL for sitemap URL and rejects unsafe protocols", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://portfolio.dev/");
+    expect(robots().sitemap).toBe("https://portfolio.dev/sitemap.xml");
+
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "javascript:alert(1)");
+    expect(robots().sitemap).toBe(`${DEFAULT_SITE_URL}/sitemap.xml`);
+  });
+});
+
+describe("sitemap()", () => {
+  it("includes /, /llms.txt, and /projects/${slug} for every project in portfolioData.projects", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://portfolio.dev/");
+
+    const entries = sitemap();
+    const urls = entries.map((entry) => entry.url);
+
+    expect(urls).toContain("https://portfolio.dev/");
+    expect(urls).toContain("https://portfolio.dev/llms.txt");
+
+    for (const project of portfolioData.projects) {
+      expect(urls).toContain(`https://portfolio.dev/projects/${project.slug}`);
+    }
+
+    expect(urls).toHaveLength(2 + portfolioData.projects.length);
+    expect(new Set(urls).size).toBe(urls.length);
+  });
+
+  it("falls back to DEFAULT_SITE_URL when NEXT_PUBLIC_SITE_URL is unset", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+
+    const entries = sitemap();
+    const urls = entries.map((entry) => entry.url);
+
+    expect(urls).toContain(`${DEFAULT_SITE_URL}/`);
+    expect(urls).toContain(`${DEFAULT_SITE_URL}/llms.txt`);
+    for (const project of portfolioData.projects) {
+      expect(urls).toContain(`${DEFAULT_SITE_URL}/projects/${project.slug}`);
+    }
+  });
+});

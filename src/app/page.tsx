@@ -42,7 +42,14 @@ export default function HomePage() {
             >
               <article className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="text-lg font-semibold">{project.title}</h3>
+                  <h3 className="text-lg font-semibold">
+                    <Link
+                      href={`/projects/${project.slug}`}
+                      className="underline decoration-zinc-400 underline-offset-4 hover:decoration-current"
+                    >
+                      {project.title}
+                    </Link>
+                  </h3>
                   <span className="text-sm font-mono text-zinc-600 dark:text-zinc-400">
                     {project.role} · {project.year}
                   </span>
