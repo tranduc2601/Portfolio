@@ -19,12 +19,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(resolveSiteUrl()),
   title: `${portfolioData.profile.name} — ${portfolioData.profile.role}`,
   description: portfolioData.profile.headline,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const siteUrl = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+  const siteUrl = resolveSiteUrl();
   const jsonLd = serializeJsonLdSafe(
     buildPortfolioJsonLd(portfolioData, siteUrl)
   );

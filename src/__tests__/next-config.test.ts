@@ -34,4 +34,11 @@ describe("nextConfig.headers()", () => {
     expect(nextConfig.cacheComponents).toBe(true);
     expect(nextConfig.partialPrefetching).toBe(true);
   });
+
+  it("configures transpilePackages for three and optimizePackageImports for @react-three/drei", () => {
+    expect(nextConfig.transpilePackages).toContain("three");
+    expect(nextConfig.experimental?.optimizePackageImports).toContain(
+      "@react-three/drei"
+    );
+  });
 });

@@ -8,6 +8,9 @@ const ALLOWED_SITE_PROTOCOLS: ReadonlySet<string> = new Set([
   "http:",
 ]);
 
+const BARE_HOSTNAME_PATTERN =
+  /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+(?::\d{1,5})?(?:\/.*)?$/i;
+
 const JSON_LD_ESCAPE_PATTERN = /[<>&\u2028\u2029]/g;
 
 const JSON_LD_ESCAPE_MAP: Readonly<Record<string, string>> = {
@@ -63,25 +66,42 @@ function collectDefinedStrings(
     .map((value) => value.trim());
 }
 
-export function resolveSiteUrl(envValue?: string): string {
-  if (typeof envValue !== "string") {
-    return DEFAULT_SITE_URL;
+function normalizeSiteUrlCandidate(
+  rawValue: string | undefined,
+  options: { readonly allowBareHostname: boolean }
+): string | null {
+  if (typeof rawValue !== "string") {
+    return null;
   }
 
-  const trimmed = envValue.trim();
+  const trimmed = rawValue.trim();
   if (trimmed.length === 0) {
-    return DEFAULT_SITE_URL;
+    return null;
+  }
+
+  let urlInput = trimmed;
+  const hasHttpOrHttpsPrefix = /^https?:\/\//i.test(trimmed);
+
+  if (!hasHttpOrHttpsPrefix && options.allowBareHostname) {
+    if (
+      /\s/.test(trimmed) ||
+      trimmed.includes("@") ||
+      !BARE_HOSTNAME_PATTERN.test(trimmed)
+    ) {
+      return null;
+    }
+    urlInput = `https://${trimmed}`;
   }
 
   let parsed: URL;
   try {
-    parsed = new URL(trimmed);
+    parsed = new URL(urlInput);
   } catch {
-    return DEFAULT_SITE_URL;
+    return null;
   }
 
   if (!ALLOWED_SITE_PROTOCOLS.has(parsed.protocol)) {
-    return DEFAULT_SITE_URL;
+    return null;
   }
 
   if (
@@ -89,7 +109,7 @@ export function resolveSiteUrl(envValue?: string): string {
     parsed.username.length > 0 ||
     parsed.password.length > 0
   ) {
-    return DEFAULT_SITE_URL;
+    return null;
   }
 
   if (parsed.protocol === "http:") {
@@ -97,6 +117,38 @@ export function resolveSiteUrl(envValue?: string): string {
   }
 
   return parsed.origin;
+}
+
+export function resolveSiteUrl(
+  envValue?: string,
+  env: Readonly<Record<string, string | undefined>> = process.env
+): string {
+  const primaryCandidate =
+    envValue !== undefined ? envValue : env.NEXT_PUBLIC_SITE_URL;
+  const vercelProductionCandidate =
+    env.VERCEL_ENV === "production"
+      ? env.VERCEL_PROJECT_PRODUCTION_URL
+      : undefined;
+
+  const candidates: ReadonlyArray<{
+    readonly value: string | undefined;
+    readonly allowBareHostname: boolean;
+  }> = [
+    { value: primaryCandidate, allowBareHostname: false },
+    { value: vercelProductionCandidate, allowBareHostname: true },
+    { value: env.VERCEL_URL, allowBareHostname: true },
+  ];
+
+  for (const candidate of candidates) {
+    const normalized = normalizeSiteUrlCandidate(candidate.value, {
+      allowBareHostname: candidate.allowBareHostname,
+    });
+    if (normalized !== null) {
+      return normalized;
+    }
+  }
+
+  return DEFAULT_SITE_URL;
 }
 
 function buildPersonNode(

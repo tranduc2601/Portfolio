@@ -142,7 +142,7 @@ export function ScrollCraftShell({ data, renderStage }: ScrollCraftShellProps) {
       const clampedIndex = Math.min(Math.max(Math.trunc(rawIndex), 0), projectCount - 1);
       const targetProgress = getScrollProgressForIndex(clampedIndex, projectCount);
 
-      if (reducedMotion || fastViewOpen) {
+      if (reducedMotion || fastViewOpen || typeof window === "undefined") {
         scrollProgressRef.current = targetProgress;
         if (clampedIndex !== activeIndexRef.current) {
           activeIndexRef.current = clampedIndex;
@@ -235,7 +235,6 @@ export function ScrollCraftShell({ data, renderStage }: ScrollCraftShellProps) {
     return () => {
       lenisRef.current = null;
       trigger.kill();
-      ScrollTrigger.getAll().forEach((instance) => instance.kill());
       gsap.ticker.remove(onTick);
       lenis.destroy();
     };

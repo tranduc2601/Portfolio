@@ -10,6 +10,13 @@ import {
   serializeJsonLdSafe,
 } from "@/lib/structured-data";
 
+vi.mock("next/font/google", () => ({
+  Geist: () => ({ variable: "--font-geist-sans" }),
+  Geist_Mono: () => ({ variable: "--font-geist-mono" }),
+}));
+
+vi.mock("@/app/globals.css", () => ({}));
+
 function clonePortfolioData(overrides?: Partial<PortfolioData>): PortfolioData {
   return {
     profile: {
@@ -77,6 +84,52 @@ describe("resolveSiteUrl", () => {
     expect(resolveSiteUrl("ftp://files.example.com")).toBe(DEFAULT_SITE_URL);
     expect(resolveSiteUrl("file:///etc/passwd")).toBe(DEFAULT_SITE_URL);
     expect(resolveSiteUrl("mailto:dev@example.com")).toBe(DEFAULT_SITE_URL);
+  });
+
+  it("follows NEXT_PUBLIC_SITE_URL -> production VERCEL_PROJECT_PRODUCTION_URL -> VERCEL_URL -> DEFAULT_SITE_URL fallback chain", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://custom.example.dev/");
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "prod.vercel.app");
+    vi.stubEnv("VERCEL_URL", "deploy-123.vercel.app");
+    expect(resolveSiteUrl()).toBe("https://custom.example.dev");
+
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+    expect(resolveSiteUrl()).toBe("https://prod.vercel.app");
+    expect(resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL)).toBe(
+      "https://prod.vercel.app"
+    );
+
+    vi.stubEnv("VERCEL_ENV", "preview");
+    expect(resolveSiteUrl()).toBe("https://deploy-123.vercel.app");
+
+    vi.stubEnv("VERCEL_ENV", "development");
+    expect(resolveSiteUrl()).toBe("https://deploy-123.vercel.app");
+
+    vi.stubEnv("VERCEL_URL", "");
+    expect(resolveSiteUrl()).toBe(DEFAULT_SITE_URL);
+  });
+
+  it("safely prefixes https:// for bare Vercel hostnames and rejects unsafe protocols in Vercel env vars", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv(
+      "VERCEL_PROJECT_PRODUCTION_URL",
+      "my-portfolio.vercel.app:8443/path"
+    );
+    vi.stubEnv("VERCEL_URL", "");
+    expect(resolveSiteUrl()).toBe("https://my-portfolio.vercel.app:8443");
+
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "javascript:alert(1)");
+    vi.stubEnv("VERCEL_URL", "data:text/html,<script>alert(1)</script>");
+    expect(resolveSiteUrl()).toBe(DEFAULT_SITE_URL);
+
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "ftp://files.example.com");
+    vi.stubEnv("VERCEL_URL", "user:pass@evil.vercel.app");
+    expect(resolveSiteUrl()).toBe(DEFAULT_SITE_URL);
+
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "not-a-valid-hostname");
+    vi.stubEnv("VERCEL_URL", "preview-abc.vercel.app/");
+    expect(resolveSiteUrl()).toBe("https://preview-abc.vercel.app");
   });
 });
 
@@ -203,6 +256,35 @@ describe("robots()", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "javascript:alert(1)");
     expect(robots().sitemap).toBe(`${DEFAULT_SITE_URL}/sitemap.xml`);
   });
+
+  it("disallows crawling and omits sitemap when VERCEL_ENV is preview", () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://portfolio.dev");
+    vi.stubEnv("VERCEL_URL", "portfolio-preview-123.vercel.app");
+
+    const result = robots();
+
+    expect(result.rules).toEqual({
+      userAgent: "*",
+      disallow: "/",
+    });
+    expect(result.sitemap).toBeUndefined();
+    expect("sitemap" in result).toBe(false);
+  });
+
+  it("uses VERCEL_PROJECT_PRODUCTION_URL in production when NEXT_PUBLIC_SITE_URL is unset", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "portfolio.vercel.app");
+
+    const result = robots();
+
+    expect(result.rules).toEqual({
+      userAgent: "*",
+      allow: "/",
+    });
+    expect(result.sitemap).toBe("https://portfolio.vercel.app/sitemap.xml");
+  });
 });
 
 describe("sitemap()", () => {
@@ -234,5 +316,46 @@ describe("sitemap()", () => {
     for (const project of portfolioData.projects) {
       expect(urls).toContain(`${DEFAULT_SITE_URL}/projects/${project.slug}`);
     }
+  });
+});
+
+function expectMetadataBaseOrigin(value: unknown, expectedOrigin: string): void {
+  expect(value).toBeInstanceOf(URL);
+  if (value instanceof URL) {
+    expect(value.origin).toBe(expectedOrigin);
+  }
+}
+
+describe("layout metadataBase", () => {
+  it("sets metadataBase from resolveSiteUrl using NEXT_PUBLIC_SITE_URL or Vercel fallback", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://portfolio.dev/sub");
+    vi.resetModules();
+    const customLayout = await import("@/app/layout");
+    expectMetadataBaseOrigin(
+      customLayout.metadata.metadataBase,
+      "https://portfolio.dev"
+    );
+
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "prod-portfolio.vercel.app");
+    vi.resetModules();
+    const prodLayout = await import("@/app/layout");
+    expectMetadataBaseOrigin(
+      prodLayout.metadata.metadataBase,
+      "https://prod-portfolio.vercel.app"
+    );
+
+    vi.unstubAllEnvs();
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+    vi.stubEnv("VERCEL_ENV", "");
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "");
+    vi.stubEnv("VERCEL_URL", "");
+    vi.resetModules();
+    const defaultLayout = await import("@/app/layout");
+    expectMetadataBaseOrigin(
+      defaultLayout.metadata.metadataBase,
+      DEFAULT_SITE_URL
+    );
   });
 });

@@ -39,6 +39,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  transpilePackages: ["three"],
+  experimental: {
+    optimizePackageImports: ["@react-three/drei"],
+  },
   turbopack: {
     rules: {
       "*.css": {

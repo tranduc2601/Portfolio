@@ -5,7 +5,17 @@ import { resolveSiteUrl } from "@/lib/structured-data";
 
 export default function robots(): MetadataRoute.Robots {
   assertValidPortfolioData(portfolioData);
-  const siteUrl = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+
+  if (process.env.VERCEL_ENV === "preview") {
+    return {
+      rules: {
+        userAgent: "*",
+        disallow: "/",
+      },
+    };
+  }
+
+  const siteUrl = resolveSiteUrl();
 
   return {
     rules: {
